@@ -197,6 +197,27 @@
                         </div>
                     @endif
 
+                    {{-- ===== TOMBOL MASUK DENGAN GOOGLE ===== --}}
+                    <a href="{{ route('auth.google.redirect', ['intent' => 'login']) }}"
+                       class="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-200 text-slate-700 text-sm font-semibold shadow-2xs transition">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45c-.28 1.49-1.12 2.75-2.38 3.6v2.99h3.85c2.25-2.07 3.57-5.12 3.57-8.62z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.85-2.99c-1.07.72-2.44 1.15-4.08 1.15-3.14 0-5.8-2.12-6.75-4.97H1.27v3.08C3.24 21.28 7.3 24 12 24z"/>
+                            <path fill="#FBBC05" d="M5.25 14.28A7.22 7.22 0 014.87 12c0-.79.14-1.56.38-2.28V6.64H1.27A11.99 11.99 0 000 12c0 1.94.46 3.77 1.27 5.36l3.98-3.08z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.3 0 3.24 2.72 1.27 6.64l3.98 3.08C6.2 6.87 8.86 4.75 12 4.75z"/>
+                        </svg>
+                        <span>Lanjutkan dengan Google</span>
+                    </a>
+
+                    <div class="relative my-5">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-slate-200"></div>
+                        </div>
+                        <div class="relative flex justify-center text-xs">
+                            <span class="bg-white px-3 text-slate-400">atau masuk dengan email</span>
+                        </div>
+                    </div>
+
                     {{-- ===== FORM MASUK ===== --}}
                     <form id="form-login"
                           method="POST"

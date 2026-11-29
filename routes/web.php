@@ -1,10 +1,12 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EmailVerificationController;
+use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\PesertaDashboardController;
+use App\Http\Controllers\RegisterController;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -25,7 +27,7 @@ Route::get('/', function () {
 
 
 // ============================================================
-// ROUTE AUTH — Login & Logout
+// ROUTE AUTH — Login, Pendaftaran 2 Langkah & Google OAuth
 // ============================================================
 Route::middleware('guest')->group(function () {
     // Halaman form login (GET)
@@ -34,17 +36,38 @@ Route::middleware('guest')->group(function () {
     // Proses login (POST)
     Route::post('/masuk', [AuthController::class, 'login'])->name('login.post');
 
-    // Halaman pendaftaran akun (GET)
+    // Pendaftaran Langkah 1: Pilihan Peran & Buat Akun
     Route::get('/daftar', [RegisterController::class, 'showRegister'])->name('register');
+    Route::post('/daftar', [RegisterController::class, 'storeStepOne'])->name('register.post');
+    Route::post('/daftar/langkah-1', [RegisterController::class, 'storeStepOne'])->name('register.step1');
 
-    // Proses pendaftaran akun (POST)
-    Route::post('/daftar', [RegisterController::class, 'register'])->name('register.post');
+    // Pendaftaran Langkah 2: Lengkapi Biodata
+    Route::get('/daftar/lengkapi-biodata', [RegisterController::class, 'showBiodata'])->name('register.biodata');
+    Route::post('/daftar/lengkapi-biodata', [RegisterController::class, 'completeRegistration'])->name('register.complete');
+
+    // Autentikasi Google OAuth (Daftar & Masuk)
+    Route::get('/daftar/google', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
+    Route::get('/daftar/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 });
 
-// Logout (harus sudah login)
-Route::post('/keluar', [AuthController::class, 'logout'])
-    ->middleware('auth')
-    ->name('logout');
+// ============================================================
+// ROUTE VERIFIKASI EMAIL (Harus sudah login)
+// ============================================================
+Route::middleware('auth')->group(function () {
+    Route::get('/email/verifikasi', [EmailVerificationController::class, 'notice'])
+        ->name('verification.notice');
+
+    Route::get('/email/verifikasi/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+        ->middleware('signed')
+        ->name('verification.verify');
+
+    Route::post('/email/verifikasi/kirim-ulang', [EmailVerificationController::class, 'resend'])
+        ->middleware('throttle:6,1')
+        ->name('verification.send');
+
+    // Logout
+    Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
+});
 
 
 // ============================================================
@@ -54,17 +77,15 @@ Route::post('/keluar', [AuthController::class, 'logout'])
 // Dashboard Admin
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'adminDashboard'])->name('dashboard');
-    // Route-route admin lainnya bisa ditambahkan di sini
 });
 
 // Dashboard Penyelenggara
 Route::middleware(['auth', 'role:penyelenggara'])->prefix('penyelenggara')->name('penyelenggara.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'penyelenggaraDashboard'])->name('dashboard');
-    // Route-route penyelenggara lainnya bisa ditambahkan di sini
 });
 
-// Dashboard Peserta
-Route::middleware(['auth', 'role:peserta'])->prefix('peserta')->name('peserta.')->group(function () {
+// Dashboard Peserta (Wajib Email Terverifikasi)
+Route::middleware(['auth', 'verified', 'role:peserta'])->prefix('peserta')->name('peserta.')->group(function () {
     Route::get('/dashboard', [PesertaDashboardController::class, 'index'])->name('dashboard');
 
     // Jelajah & Detail Lomba Menyeluruh

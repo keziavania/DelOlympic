@@ -122,6 +122,10 @@ class AuthController extends Controller
      */
     private function redirectByRole($user)
     {
+        if ($user->role === 'peserta' && ! $user->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice');
+        }
+
         return match ($user->role) {
             'admin'         => redirect()->route('admin.dashboard'),
             'penyelenggara' => redirect()->route('penyelenggara.dashboard'),

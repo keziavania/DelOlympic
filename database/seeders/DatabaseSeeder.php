@@ -19,57 +19,67 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // ========= AKUN ADMIN =========
-        User::firstOrCreate(
+        $admin = User::firstOrCreate(
             ['email' => 'admin@delolympic.id'],
             [
-                'name'        => 'Administrator Del Olympic',
-                'password'    => Hash::make('password123'),
-                'role'        => 'admin',
-                'status_akun' => 'aktif',
+                'name'              => 'Administrator Del Olympic',
+                'email_verified_at' => now(),
+                'password'          => Hash::make('password123'),
+                'role'              => 'admin',
+                'status_akun'       => 'aktif',
             ]
         );
+        if ($admin->email_verified_at === null) {
+            $admin->forceFill(['email_verified_at' => now()])->save();
+        }
 
         // ========= AKUN PENYELENGGARA =========
-        User::firstOrCreate(
+        $penyelenggara = User::firstOrCreate(
             ['email' => 'panitia@delolympic.id'],
             [
-                'name'        => 'Panitia POSI IT Del',
-                'password'    => Hash::make('password123'),
-                'role'        => 'penyelenggara',
-                'status_akun' => 'aktif',
+                'name'              => 'Panitia POSI IT Del',
+                'email_verified_at' => now(),
+                'password'          => Hash::make('password123'),
+                'role'              => 'penyelenggara',
+                'status_akun'       => 'aktif',
             ]
         );
+        if ($penyelenggara->email_verified_at === null) {
+            $penyelenggara->forceFill(['email_verified_at' => now()])->save();
+        }
 
         // ========= AKUN PESERTA =========
         $demoPeserta = User::firstOrCreate(
             ['email' => 'peserta@delolympic.id'],
             [
-                'name'            => 'Budi Santoso',
-                'password'        => Hash::make('password123'),
-                'role'            => 'peserta',
-                'status_akun'     => 'aktif',
-                'phone'           => '081234567890',
-                'nisn'            => '0071234567',
-                'gender'          => 'Laki-laki',
-                'school_name'     => 'SMA N 1 Laguboti',
-                'education_level' => 'SMA',
-                'grade'           => 'Kelas XI',
-                'city'            => 'Kabupaten Toba',
-                'province'        => 'Sumatera Utara',
+                'name'              => 'Budi Santoso',
+                'email_verified_at' => now(),
+                'password'          => Hash::make('password123'),
+                'role'              => 'peserta',
+                'status_akun'       => 'aktif',
+                'phone'             => '081234567890',
+                'nisn'              => '0071234567',
+                'gender'            => 'Laki-laki',
+                'school_name'       => 'SMA N 1 Laguboti',
+                'education_level'   => 'SMA',
+                'grade'             => 'Kelas XI',
+                'city'              => 'Kabupaten Toba',
+                'province'          => 'Sumatera Utara',
             ]
         );
 
-        // Lengkapi biodata akun demo peserta jika sebelumnya kosong
-        if (empty($demoPeserta->school_name)) {
+        // Lengkapi biodata & verifikasi akun demo peserta jika sebelumnya kosong
+        if (empty($demoPeserta->school_name) || $demoPeserta->email_verified_at === null) {
             $demoPeserta->update([
-                'phone'           => $demoPeserta->phone ?: '081234567890',
-                'nisn'            => $demoPeserta->nisn ?: '0071234567',
-                'gender'          => $demoPeserta->gender ?: 'Laki-laki',
-                'school_name'     => 'SMA N 1 Laguboti',
-                'education_level' => 'SMA',
-                'grade'           => 'Kelas XI',
-                'city'            => 'Kabupaten Toba',
-                'province'        => 'Sumatera Utara',
+                'email_verified_at' => $demoPeserta->email_verified_at ?: now(),
+                'phone'             => $demoPeserta->phone ?: '081234567890',
+                'nisn'              => $demoPeserta->nisn ?: '0071234567',
+                'gender'            => $demoPeserta->gender ?: 'Laki-laki',
+                'school_name'       => $demoPeserta->school_name ?: 'SMA N 1 Laguboti',
+                'education_level'   => $demoPeserta->education_level ?: 'SMA',
+                'grade'             => $demoPeserta->grade ?: 'Kelas XI',
+                'city'              => $demoPeserta->city ?: 'Kabupaten Toba',
+                'province'          => $demoPeserta->province ?: 'Sumatera Utara',
             ]);
         }
 

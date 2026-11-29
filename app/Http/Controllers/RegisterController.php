@@ -3,141 +3,274 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Rules\RealEmail;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+use Throwable;
 
 class RegisterController extends Controller
 {
     /**
-     * Tampilkan halaman pendaftaran akun.
+     * Tampilkan halaman pendaftaran akun (Langkah 1: Pilihan Peran & Buat Akun).
      */
-    public function showRegister(Request $request)
+    public function showRegister(Request $request): View|RedirectResponse
     {
-        // Jika sudah login, langsung arahkan ke dashboard sesuai role
         if (Auth::check()) {
-            return match (Auth::user()->role) {
-                'admin'         => redirect()->route('admin.dashboard'),
-                'penyelenggara' => redirect()->route('penyelenggara.dashboard'),
-                'peserta'       => redirect()->route('peserta.dashboard'),
-                default         => redirect()->route('home'),
-            };
+            return $this->redirectAuthenticatedUser(Auth::user());
         }
 
+        $draft = $request->session()->get('registration_draft');
         $selectedRole = $request->query('role');
-        if (!in_array($selectedRole, ['peserta', 'penyelenggara'])) {
-            $selectedRole = null;
+
+        if (! in_array($selectedRole, ['peserta', 'penyelenggara'], true)) {
+            $selectedRole = is_array($draft) && in_array($draft['role'] ?? null, ['peserta', 'penyelenggara'], true)
+                ? $draft['role']
+                : null;
         }
 
-        return view('auth.register', compact('selectedRole'));
+        return view('auth.register', [
+            'selectedRole' => $selectedRole,
+            'draft'        => is_array($draft) && ($draft['source'] ?? null) === 'email' ? $draft : null,
+        ]);
     }
 
     /**
-     * Proses pendaftaran akun baru.
+     * Proses Langkah 1: validasi akun (Nama, Email Asli, Kata Sandi) dan lanjut ke Langkah 2.
      */
-    public function register(Request $request)
+    public function storeStepOne(Request $request): RedirectResponse
     {
-        $role = $request->input('role');
+        $role = $request->input('role', 'peserta');
 
-        // Aturan validasi dasar yang berlaku untuk semua
-        $rules = [
+        $validated = $request->validate([
             'role'     => ['required', 'string', 'in:peserta,penyelenggara'],
             'name'     => ['required', 'string', 'max:255'],
-            'email'    => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:6', 'confirmed'],
-            'phone'    => ['required', 'string', 'max:30'],
+            'email'    => ['required', 'string', 'email', 'max:255', new RealEmail, 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
             'terms'    => ['accepted'],
-        ];
+        ], [
+            'role.required'      => 'Silakan pilih peran pendaftaran terlebih dahulu.',
+            'role.in'            => 'Peran yang dipilih tidak valid.',
+            'name.required'      => $role === 'penyelenggara'
+                ? 'Nama lengkap penanggung jawab wajib diisi.'
+                : 'Nama lengkap wajib diisi.',
+            'name.max'           => 'Nama maksimal 255 karakter.',
+            'email.required'     => 'Email aktif wajib diisi.',
+            'email.email'        => 'Format alamat email tidak valid.',
+            'email.max'          => 'Alamat email terlalu panjang.',
+            'email.unique'       => 'Email ini sudah terdaftar. Silakan masuk ke akun Anda.',
+            'password.required'  => 'Kata sandi wajib diisi.',
+            'password.min'       => 'Kata sandi minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+            'terms.accepted'     => 'Anda harus menyetujui Syarat & Ketentuan serta Kebijakan Privasi.',
+        ]);
 
-        // Validasi spesifik berdasarkan peran
-        if ($role === 'peserta') {
-            $rules['school_name']     = ['required', 'string', 'max:255'];
-            $rules['education_level'] = ['required', 'string', 'max:50'];
-            $rules['nisn']            = ['nullable', 'string', 'max:20'];
-            $rules['gender']          = ['nullable', 'string', 'in:Laki-laki,Perempuan'];
-            $rules['grade']           = ['nullable', 'string', 'max:20'];
-            $rules['city']            = ['nullable', 'string', 'max:100'];
-            $rules['province']        = ['nullable', 'string', 'max:100'];
-        } elseif ($role === 'penyelenggara') {
-            $rules['institution_name']    = ['required', 'string', 'max:255'];
-            $rules['institution_type']    = ['required', 'string', 'max:100'];
-            $rules['position']            = ['required', 'string', 'max:100'];
-            $rules['institution_address'] = ['required', 'string'];
-            $rules['institution_website'] = ['nullable', 'string', 'max:255'];
-            $rules['institution_phone']   = ['nullable', 'string', 'max:30'];
-            $rules['document_link']       = ['nullable', 'string', 'max:500'];
+        $request->session()->put('registration_draft', [
+            'source'         => 'email',
+            'role'           => $validated['role'],
+            'name'           => trim($validated['name']),
+            'email'          => strtolower(trim($validated['email'])),
+            'password_hash'  => Hash::make($validated['password']),
+            'email_verified' => false,
+        ]);
+
+        return redirect()->route('register.biodata');
+    }
+
+    /**
+     * Tampilkan halaman Langkah 2: Lengkapi Biodata Siswa / Data Lembaga.
+     */
+    public function showBiodata(Request $request): View|RedirectResponse
+    {
+        if (Auth::check()) {
+            return $this->redirectAuthenticatedUser(Auth::user());
         }
 
-        // Pesan validasi kustom dalam bahasa Indonesia
-        $messages = [
-            'role.required'              => 'Silakan pilih peran pendaftaran (Peserta atau Penyelenggara).',
-            'role.in'                    => 'Peran yang dipilih tidak valid.',
-            'name.required'              => $role === 'penyelenggara' ? 'Nama lengkap penanggung jawab wajib diisi.' : 'Nama lengkap peserta wajib diisi.',
-            'name.max'                   => 'Nama maksimal 255 karakter.',
-            'email.required'             => 'Alamat email wajib diisi.',
-            'email.email'                => 'Format alamat email tidak valid.',
-            'email.max'                  => 'Alamat email terlalu panjang.',
-            'email.unique'               => 'Alamat email ini sudah terdaftar. Silakan gunakan email lain atau langsung masuk ke akun Anda.',
-            'password.required'          => 'Kata sandi wajib diisi.',
-            'password.min'               => 'Kata sandi minimal 6 karakter.',
-            'password.confirmed'         => 'Konfirmasi kata sandi tidak cocok.',
-            'phone.required'             => 'Nomor telepon / WhatsApp aktif wajib diisi.',
-            'school_name.required'       => 'Asal sekolah wajib diisi.',
-            'education_level.required'   => 'Jenjang pendidikan wajib dipilih.',
-            'institution_name.required'  => 'Nama lembaga / institusi penyelenggara wajib diisi.',
-            'institution_type.required'  => 'Jenis lembaga wajib dipilih.',
-            'position.required'          => 'Jabatan penanggung jawab di institusi wajib diisi.',
-            'institution_address.required' => 'Alamat lengkap kantor / institusi wajib diisi.',
-            'terms.accepted'             => 'Anda harus menyetujui syarat & ketentuan serta kebijakan privasi Del Olympic.',
-        ];
+        $draft = $request->session()->get('registration_draft');
 
-        $validated = $request->validate($rules, $messages);
+        if (! is_array($draft) || empty($draft['email']) || empty($draft['role'])) {
+            return redirect()
+                ->route('register')
+                ->with('error', 'Silakan lengkapi langkah pembuatan akun terlebih dahulu.');
+        }
 
-        // Status akun:
-        // - Peserta langsung 'aktif' agar siswa dapat langsung ikut lomba.
-        // - Penyelenggara 'menunggu' agar dapat diverifikasi oleh admin Del Olympic terlebih dahulu.
-        $statusAkun = $validated['role'] === 'penyelenggara' ? 'menunggu' : 'aktif';
+        return view('auth.register-biodata', [
+            'draft' => $draft,
+        ]);
+    }
+
+    /**
+     * Proses Langkah 2: simpan akun beserta biodata lengkap ke database.
+     */
+    public function completeRegistration(Request $request): RedirectResponse
+    {
+        $draft = $request->session()->get('registration_draft');
+
+        if (! is_array($draft) || empty($draft['email']) || empty($draft['role'])) {
+            return redirect()
+                ->route('register')
+                ->with('error', 'Sesi pendaftaran berakhir. Silakan ulangi dari langkah pertama.');
+        }
+
+        $role = $draft['role'];
+        $isGoogle = ($draft['source'] ?? 'email') === 'google';
+
+        if (User::where('email', $draft['email'])->exists()) {
+            $request->session()->forget('registration_draft');
+
+            return redirect()
+                ->route('login')
+                ->withErrors(['email' => 'Alamat email ini sudah terdaftar. Silakan langsung masuk ke akun Anda.']);
+        }
+
+        if ($role === 'peserta') {
+            $validated = $request->validate([
+                'school_name'     => ['required', 'string', 'max:255'],
+                'education_level' => ['required', 'string', 'in:SD,SMP,SMA,SMK,Lainnya'],
+                'grade'           => ['required', 'string', 'max:20'],
+                'gender'          => ['required', 'string', 'in:Laki-laki,Perempuan'],
+                'city'            => ['required', 'string', 'max:100'],
+                'nisn'            => ['nullable', 'string', 'max:20'],
+                'phone'           => ['required', 'string', 'max:30'],
+            ], [
+                'school_name.required'     => 'Asal sekolah wajib diisi.',
+                'education_level.required' => 'Jenjang pendidikan wajib dipilih.',
+                'grade.required'           => 'Kelas wajib diisi.',
+                'gender.required'          => 'Jenis kelamin wajib dipilih.',
+                'city.required'            => 'Kabupaten / Kota wajib diisi.',
+                'phone.required'           => 'Nomor WhatsApp aktif wajib diisi.',
+            ]);
+        } else {
+            $validated = $request->validate([
+                'institution_name'    => ['required', 'string', 'max:255'],
+                'institution_type'    => ['required', 'string', 'max:100'],
+                'position'            => ['required', 'string', 'max:100'],
+                'institution_address' => ['required', 'string'],
+                'institution_website' => ['nullable', 'url', 'max:255'],
+                'document_link'       => ['nullable', 'url', 'max:500'],
+                'phone'               => ['required', 'string', 'max:30'],
+            ], [
+                'institution_name.required'    => 'Nama lembaga / penyelenggara wajib diisi.',
+                'institution_type.required'    => 'Jenis lembaga wajib dipilih.',
+                'position.required'            => 'Jabatan penanggung jawab wajib diisi.',
+                'institution_address.required' => 'Alamat lengkap kantor / institusi wajib diisi.',
+                'institution_website.url'      => 'Format URL website tidak valid (awalan https://).',
+                'document_link.url'            => 'Format tautan dokumen tidak valid (awalan https://).',
+                'phone.required'               => 'Nomor WhatsApp aktif wajib diisi.',
+            ]);
+        }
 
         $userData = [
-            'name'        => trim($validated['name']),
-            'email'       => strtolower(trim($validated['email'])),
-            'password'    => Hash::make($validated['password']),
-            'role'        => $validated['role'],
-            'status_akun' => $statusAkun,
-            'phone'       => trim($validated['phone']),
+            'name'              => $draft['name'],
+            'email'             => $draft['email'],
+            'email_verified_at' => $isGoogle ? now() : null,
+            'google_id'         => $isGoogle ? ($draft['google_id'] ?? null) : null,
+            'google_avatar'     => $isGoogle ? ($draft['google_avatar'] ?? null) : null,
+            'password'          => $isGoogle ? Hash::make(Str::random(32)) : $draft['password_hash'],
+            'role'              => $role,
+            'status_akun'       => $role === 'penyelenggara' ? 'menunggu' : 'aktif',
+            'phone'             => trim($validated['phone']),
         ];
 
-        if ($validated['role'] === 'peserta') {
+        if ($role === 'peserta') {
             $userData['school_name']     = trim($validated['school_name']);
             $userData['education_level'] = trim($validated['education_level']);
-            $userData['nisn']            = !empty($validated['nisn']) ? trim($validated['nisn']) : null;
-            $userData['gender']          = $validated['gender'] ?? null;
-            $userData['grade']           = !empty($validated['grade']) ? trim($validated['grade']) : null;
-            $userData['city']            = !empty($validated['city']) ? trim($validated['city']) : null;
-            $userData['province']        = !empty($validated['province']) ? trim($validated['province']) : null;
+            $userData['grade']           = trim($validated['grade']);
+            $userData['gender']          = $validated['gender'];
+            $userData['city']            = trim($validated['city']);
+            $userData['nisn']            = ! empty($validated['nisn']) ? trim($validated['nisn']) : null;
         } else {
             $userData['institution_name']    = trim($validated['institution_name']);
             $userData['institution_type']    = trim($validated['institution_type']);
             $userData['position']            = trim($validated['position']);
             $userData['institution_address'] = trim($validated['institution_address']);
-            $userData['institution_website'] = !empty($validated['institution_website']) ? trim($validated['institution_website']) : null;
-            $userData['institution_phone']   = !empty($validated['institution_phone']) ? trim($validated['institution_phone']) : null;
-            $userData['document_link']       = !empty($validated['document_link']) ? trim($validated['document_link']) : null;
+            $userData['institution_website'] = ! empty($validated['institution_website']) ? trim($validated['institution_website']) : null;
+            $userData['document_link']       = ! empty($validated['document_link']) ? trim($validated['document_link']) : null;
         }
 
-        // Simpan akun ke database
-        User::create($userData);
+        $user = User::create($userData);
+        $request->session()->forget('registration_draft');
 
-        if ($validated['role'] === 'penyelenggara') {
+        if ($role === 'penyelenggara') {
+            if (! $isGoogle) {
+                $this->sendVerificationSafely($user);
+            }
+
             return redirect()->route('login')->with(
                 'success',
-                'Pendaftaran Penyelenggara berhasil dikirim! Akun Anda sedang dalam proses verifikasi tim admin Del Olympic. Harap tunggu konfirmasi sebelum dapat mempublikasikan lomba.'
+                'Pendaftaran Penyelenggara berhasil dikirim! Akun Anda sedang dalam proses verifikasi tim admin Del Olympic.'
             );
         }
 
-        return redirect()->route('login')->with(
+        // Peserta via Google: langsung masuk dashboard karena email sudah terverifikasi Google
+        if ($isGoogle) {
+            Auth::login($user, true);
+            $request->session()->regenerate();
+
+            return redirect()->route('peserta.dashboard')->with(
+                'success',
+                'Pendaftaran berhasil! Akun Google Anda telah terverifikasi dan siap mengikuti olimpiade.'
+            );
+        }
+
+        // Peserta via email manual: kirim link verifikasi dan arahkan ke halaman verifikasi email
+        $mailSent = $this->sendVerificationSafely($user);
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        $redirect = redirect()->route('verification.notice');
+
+        if (! $mailSent) {
+            return $redirect->with(
+                'error',
+                'Akun berhasil dibuat, namun email verifikasi belum terkirim karena konfigurasi SMTP di file .env belum lengkap. Lengkapi pengaturan SMTP lalu klik Kirim Ulang.'
+            );
+        }
+
+        return $redirect->with(
             'success',
-            'Pendaftaran akun Peserta berhasil! Silakan masuk menggunakan email dan kata sandi Anda.'
+            'Akun berhasil dibuat! Silakan cek inbox atau folder Spam di ' . $user->email . ' untuk memverifikasi email Anda.'
         );
+    }
+
+    /**
+     * Kirim email verifikasi dengan penanganan error agar tidak crash bila SMTP lokal belum diatur.
+     */
+    private function sendVerificationSafely(User $user): bool
+    {
+        try {
+            $user->sendEmailVerificationNotification();
+
+            return true;
+        } catch (Throwable $exception) {
+            Log::warning('Gagal mengirim email verifikasi pendaftaran.', [
+                'email'   => $user->email,
+                'message' => $exception->getMessage(),
+            ]);
+
+            return false;
+        }
+    }
+
+    /**
+     * Arahkan pengguna yang sudah login ke halaman sesuai role & status verifikasi.
+     */
+    private function redirectAuthenticatedUser(User $user): RedirectResponse
+    {
+        if ($user->role === 'peserta' && ! $user->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice');
+        }
+
+        return match ($user->role) {
+            'admin'         => redirect()->route('admin.dashboard'),
+            'penyelenggara' => redirect()->route('penyelenggara.dashboard'),
+            'peserta'       => redirect()->route('peserta.dashboard'),
+            default         => redirect()->route('home'),
+        };
     }
 }
