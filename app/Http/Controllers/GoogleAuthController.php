@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\RememberedAccountManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,6 +13,10 @@ use Throwable;
 
 class GoogleAuthController extends Controller
 {
+    public function __construct(
+        private readonly RememberedAccountManager $rememberedAccounts
+    ) {}
+
     /**
      * Arahkan pengguna ke halaman autentikasi Google OAuth.
      */
@@ -39,8 +44,14 @@ class GoogleAuthController extends Controller
         $request->session()->put('google_auth_role', $role);
         $request->session()->put('google_auth_intent', $intent);
 
+        $oauthParams = ['prompt' => 'select_account'];
+        $loginHint = trim((string) $request->query('login_hint', ''));
+        if ($loginHint !== '' && filter_var($loginHint, FILTER_VALIDATE_EMAIL)) {
+            $oauthParams['login_hint'] = $loginHint;
+        }
+
         return Socialite::driver('google')
-            ->with(['prompt' => 'select_account'])
+            ->with($oauthParams)
             ->redirect();
     }
 
@@ -148,6 +159,7 @@ class GoogleAuthController extends Controller
         Auth::login($user, true);
         $request->session()->regenerate();
         $request->session()->forget('registration_draft');
+        $this->rememberedAccounts->remember($request, $user, 'google', true);
 
         return match ($user->role) {
             'admin'         => redirect()->route('admin.dashboard'),

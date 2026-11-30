@@ -33,8 +33,9 @@ Route::middleware('guest')->group(function () {
     // Halaman form login (GET)
     Route::get('/masuk', [AuthController::class, 'showLogin'])->name('login');
 
-    // Proses login (POST)
+    // Proses login (POST) & hapus akun tersimpan di perangkat
     Route::post('/masuk', [AuthController::class, 'login'])->name('login.post');
+    Route::post('/masuk/akun-tersimpan/hapus', [AuthController::class, 'forgetRememberedAccount'])->name('login.remembered.forget');
 
     // Pendaftaran Langkah 1: Pilihan Peran & Buat Akun
     Route::get('/daftar', [RegisterController::class, 'showRegister'])->name('register');

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Rules\RealEmail;
+use App\Support\RememberedAccountManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,6 +16,9 @@ use Throwable;
 
 class RegisterController extends Controller
 {
+    public function __construct(
+        private readonly RememberedAccountManager $rememberedAccounts
+    ) {}
     /**
      * Tampilkan halaman pendaftaran akun (Langkah 1: Pilihan Peran & Buat Akun).
      */
@@ -210,6 +214,7 @@ class RegisterController extends Controller
         if ($isGoogle) {
             Auth::login($user, true);
             $request->session()->regenerate();
+            $this->rememberedAccounts->remember($request, $user, 'google', true);
 
             return redirect()->route('peserta.dashboard')->with(
                 'success',
@@ -222,6 +227,7 @@ class RegisterController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+        $this->rememberedAccounts->remember($request, $user, 'email', true);
 
         $redirect = redirect()->route('verification.notice');
 
