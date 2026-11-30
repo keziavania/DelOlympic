@@ -207,9 +207,16 @@
 
                         <a href="{{ route('peserta.profile') }}"
                            class="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full border border-slate-200/80 hover:border-blue-300 hover:bg-blue-50/40 transition">
-                            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-sky-500 text-white font-display font-bold text-xs flex items-center justify-center shadow-xs">
-                                {{ $initials ?: 'P' }}
-                            </div>
+                            @if (! empty($authUser->google_avatar))
+                                <img src="{{ $authUser->google_avatar }}"
+                                     alt="{{ $authUser->name }}"
+                                     referrerpolicy="no-referrer"
+                                     class="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200 shadow-xs">
+                            @else
+                                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-sky-500 text-white font-display font-bold text-xs flex items-center justify-center shadow-xs">
+                                    {{ $initials ?: 'P' }}
+                                </div>
+                            @endif
                             <div class="hidden md:block text-left leading-tight">
                                 <div class="text-xs font-semibold text-slate-900 truncate max-w-[140px]">{{ $authUser->name }}</div>
                                 <div class="text-[11px] text-slate-500 truncate max-w-[140px]">{{ $authUser->school_name ?: 'Peserta Del Olympic' }}</div>

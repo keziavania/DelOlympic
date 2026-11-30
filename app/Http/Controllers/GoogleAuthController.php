@@ -39,7 +39,9 @@ class GoogleAuthController extends Controller
         $request->session()->put('google_auth_role', $role);
         $request->session()->put('google_auth_intent', $intent);
 
-        return Socialite::driver('google')->redirect();
+        return Socialite::driver('google')
+            ->with(['prompt' => 'select_account'])
+            ->redirect();
     }
 
     /**
