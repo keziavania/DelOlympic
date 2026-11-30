@@ -11,9 +11,17 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table): void {
-            $table->string('google_id')->nullable()->unique()->after('email');
-            $table->string('google_avatar')->nullable()->after('google_id');
+        $hasGoogleId = Schema::hasColumn('users', 'google_id');
+        $hasGoogleAvatar = Schema::hasColumn('users', 'google_avatar');
+
+        Schema::table('users', function (Blueprint $table) use ($hasGoogleId, $hasGoogleAvatar): void {
+            if (! $hasGoogleId) {
+                $table->string('google_id')->nullable()->unique()->after('email');
+            }
+
+            if (! $hasGoogleAvatar) {
+                $table->string('google_avatar')->nullable()->after('google_id');
+            }
         });
     }
 
@@ -22,9 +30,23 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table): void {
-            $table->dropUnique(['google_id']);
-            $table->dropColumn(['google_id', 'google_avatar']);
+        $hasGoogleId = Schema::hasColumn('users', 'google_id');
+        $hasGoogleAvatar = Schema::hasColumn('users', 'google_avatar');
+
+        Schema::table('users', function (Blueprint $table) use ($hasGoogleId, $hasGoogleAvatar): void {
+            $columnsToDrop = [];
+
+            if ($hasGoogleId) {
+                $columnsToDrop[] = 'google_id';
+            }
+
+            if ($hasGoogleAvatar) {
+                $columnsToDrop[] = 'google_avatar';
+            }
+
+            if ($columnsToDrop !== []) {
+                $table->dropColumn($columnsToDrop);
+            }
         });
     }
 };
