@@ -34,6 +34,8 @@ class PesertaDashboardController extends Controller
         $registeredIds = $registrations->pluck('competition_id')->all();
 
         $allCompetitions = Competition::withCount('registrations')
+            ->where('approval_status', 'disetujui')
+            ->where('is_published', true)
             ->orderByRaw("CASE WHEN status = 'buka' THEN 0 WHEN status = 'segera' THEN 1 ELSE 2 END")
             ->orderBy('registration_end')
             ->get();
@@ -95,6 +97,8 @@ class PesertaDashboardController extends Controller
         $matchEducation = $request->boolean('sesuai_jenjang');
 
         $query = Competition::withCount('registrations')
+            ->where('approval_status', 'disetujui')
+            ->where('is_published', true)
             ->orderByRaw("CASE WHEN status = 'buka' THEN 0 WHEN status = 'segera' THEN 1 ELSE 2 END")
             ->orderBy('registration_end');
 

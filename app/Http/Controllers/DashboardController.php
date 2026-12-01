@@ -21,8 +21,12 @@ class DashboardController extends Controller
      */
     public function penyelenggaraDashboard()
     {
+        /** @var \App\Models\User $user */
         $user = Auth::user();
-        return view('dashboard.penyelenggara', compact('user'));
+        $competitions = $user->competitions()->with('reviewer')->latest()->get();
+        $notifications = $user->notifications()->latest()->take(10)->get();
+
+        return view('dashboard.penyelenggara', compact('user', 'competitions', 'notifications'));
     }
 
     /**

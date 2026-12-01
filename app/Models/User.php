@@ -8,6 +8,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -21,6 +22,9 @@ use Illuminate\Notifications\Notifiable;
     'password',
     'role',
     'status_akun',
+    'rejection_reason',
+    'verified_by',
+    'verified_at',
     'phone',
     'nisn',
     'gender',
@@ -36,6 +40,7 @@ use Illuminate\Notifications\Notifiable;
     'institution_website',
     'institution_phone',
     'document_link',
+    'legal_document_path',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
@@ -60,6 +65,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'verified_at' => 'datetime',
             'password' => 'hashed',
         ];
     }
@@ -87,6 +93,26 @@ class User extends Authenticatable implements MustVerifyEmail
     public function competitionRegistrations(): HasMany
     {
         return $this->hasMany(CompetitionRegistration::class);
+    }
+
+    /**
+     * Daftar pengajuan/event lomba yang dimiliki penyelenggara.
+     *
+     * @return HasMany<Competition, $this>
+     */
+    public function competitions(): HasMany
+    {
+        return $this->hasMany(Competition::class, 'user_id');
+    }
+
+    /**
+     * Admin yang memverifikasi akun ini.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function verifier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
     }
 
     /**

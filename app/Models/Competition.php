@@ -4,9 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
+    'user_id',
     'slug',
     'title',
     'short_title',
@@ -20,6 +22,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'education_levels',
     'education_label',
     'status',
+    'approval_status',
+    'is_published',
+    'revision_notes',
+    'reviewed_by',
+    'reviewed_at',
     'registration_fee',
     'fee_unit',
     'quota',
@@ -39,6 +46,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'accent_color',
     'icon_symbol',
     'guidebook_url',
+    'juknis_path',
     'group_link',
     'contact_person',
     'exam_link',
@@ -72,7 +80,29 @@ class Competition extends Model
             'technical_meeting_date' => 'date',
             'event_date' => 'date',
             'final_date' => 'date',
+            'is_published' => 'boolean',
+            'reviewed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Penyelenggara yang mengajukan lomba ini.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function submitter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * Admin yang meninjau pengajuan lomba ini.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
     }
 
     /**
@@ -147,6 +177,19 @@ class Competition extends Model
             'segera' => 'Segera Dibuka',
             'tutup' => 'Ditutup',
             default => ucfirst($this->status),
+        };
+    }
+
+    /**
+     * Label status persetujuan admin berbahasa Indonesia.
+     */
+    public function approvalStatusLabel(): string
+    {
+        return match ($this->approval_status) {
+            'menunggu' => 'Menunggu Persetujuan',
+            'disetujui' => 'Disetujui',
+            'ditolak' => 'Ditolak',
+            default => ucfirst((string) $this->approval_status),
         };
     }
 }

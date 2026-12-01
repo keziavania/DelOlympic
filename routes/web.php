@@ -1,9 +1,13 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminCompetitionController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminOrganizerController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\GoogleAuthController;
+use App\Http\Controllers\PenyelenggaraCompetitionController;
 use App\Http\Controllers\PesertaDashboardController;
 use App\Http\Controllers\RegisterController;
 use Illuminate\Support\Facades\Route;
@@ -77,12 +81,30 @@ Route::middleware('auth')->group(function () {
 
 // Dashboard Admin
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'adminDashboard'])->name('dashboard');
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    // Verifikasi Akun Penyelenggara
+    Route::get('/penyelenggara', [AdminOrganizerController::class, 'index'])->name('organizers.index');
+    Route::get('/penyelenggara/{organizer}', [AdminOrganizerController::class, 'show'])->name('organizers.show');
+    Route::get('/penyelenggara/{organizer}/berkas', [AdminOrganizerController::class, 'document'])->name('organizers.document');
+    Route::post('/penyelenggara/{organizer}/setujui', [AdminOrganizerController::class, 'approve'])->name('organizers.approve');
+    Route::post('/penyelenggara/{organizer}/tolak', [AdminOrganizerController::class, 'reject'])->name('organizers.reject');
+
+    // Verifikasi Pengajuan Lomba
+    Route::get('/pengajuan-lomba', [AdminCompetitionController::class, 'index'])->name('competitions.index');
+    Route::get('/pengajuan-lomba/{competition}', [AdminCompetitionController::class, 'show'])->name('competitions.show');
+    Route::get('/pengajuan-lomba/{competition}/juknis', [AdminCompetitionController::class, 'juknis'])->name('competitions.juknis');
+    Route::post('/pengajuan-lomba/{competition}/setujui', [AdminCompetitionController::class, 'approve'])->name('competitions.approve');
+    Route::post('/pengajuan-lomba/{competition}/tolak', [AdminCompetitionController::class, 'reject'])->name('competitions.reject');
 });
 
 // Dashboard Penyelenggara
 Route::middleware(['auth', 'role:penyelenggara'])->prefix('penyelenggara')->name('penyelenggara.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'penyelenggaraDashboard'])->name('dashboard');
+    Route::post('/lomba', [PenyelenggaraCompetitionController::class, 'store'])->name('competitions.store');
+    Route::put('/lomba/{competition}', [PenyelenggaraCompetitionController::class, 'update'])->name('competitions.update');
+    Route::post('/lomba/{competition}/publikasikan', [PenyelenggaraCompetitionController::class, 'publish'])->name('competitions.publish');
+    Route::post('/notifikasi/baca-semua', [PenyelenggaraCompetitionController::class, 'markNotificationsRead'])->name('notifications.read');
 });
 
 // Dashboard Peserta (Wajib Email Terverifikasi)

@@ -1,67 +1,118 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard Admin — Del Olympic</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-slate-100 min-h-screen font-['Inter']">
+@extends('layouts.admin')
 
-    <!-- Navbar -->
-    <nav class="bg-white shadow-sm border-b border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <img src="{{ asset('images/logo.png') }}" alt="Logo" class="h-9 w-auto">
+@section('title', 'Dashboard Admin')
+@section('header_title', 'Dashboard Monitoring Admin')
+
+@section('content')
+    <div class="mb-8">
+        <h1 class="text-2xl sm:text-3xl font-bold font-display text-slate-900">Dashboard Admin</h1>
+        <p class="text-slate-500 text-sm mt-1">
+            Selamat datang kembali, <strong class="text-slate-700">{{ $user->name }}</strong>. Pantau statistik kompetisi, verifikasi penyelenggara, dan pengajuan lomba.
+        </p>
+    </div>
+
+    {{-- Kartu Statistik Agregat --}}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+        <div class="bg-white rounded-2xl p-5 shadow-2xs border border-slate-200/80">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Event Lomba</p>
+            <p class="text-3xl font-bold font-display text-slate-900 mt-2">{{ number_format($totalCompetitions) }}</p>
+            <p class="text-xs text-slate-500 mt-1">Seluruh event terdaftar</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-2xs border border-slate-200/80">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Penyelenggara Aktif</p>
+            <p class="text-3xl font-bold font-display text-emerald-600 mt-2">{{ number_format($activeOrganizers) }}</p>
+            <p class="text-xs text-slate-500 mt-1">Akun telah disetujui</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-2xs border border-slate-200/80">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Peserta</p>
+            <p class="text-3xl font-bold font-display text-blue-600 mt-2">{{ number_format($totalParticipants) }}</p>
+            <p class="text-xs text-slate-500 mt-1">{{ number_format($participatingParticipants) }} peserta ikut lomba</p>
+        </div>
+
+        <a href="{{ route('admin.organizers.index', ['status' => 'menunggu']) }}"
+           class="bg-white rounded-2xl p-5 shadow-2xs border border-amber-200/90 hover:border-amber-400 transition block">
+            <p class="text-xs font-semibold uppercase tracking-wider text-amber-600">Penyelenggara Menunggu</p>
+            <p class="text-3xl font-bold font-display text-amber-600 mt-2">{{ number_format($pendingOrganizersCount) }}</p>
+            <p class="text-xs text-amber-700/80 mt-1 font-medium">Klik untuk verifikasi →</p>
+        </a>
+
+        <a href="{{ route('admin.competitions.index', ['status' => 'menunggu']) }}"
+           class="bg-white rounded-2xl p-5 shadow-2xs border border-indigo-200/90 hover:border-indigo-400 transition block">
+            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Pengajuan Lomba Menunggu</p>
+            <p class="text-3xl font-bold font-display text-indigo-600 mt-2">{{ number_format($pendingCompetitionsCount) }}</p>
+            <p class="text-xs text-indigo-700/80 mt-1 font-medium">Klik untuk tinjau →</p>
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {{-- Antrean Verifikasi Penyelenggara --}}
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                 <div>
-                    <span class="text-sm font-semibold text-slate-900">Del Olympic</span>
-                    <span class="ml-2 text-xs bg-red-100 text-red-700 font-semibold px-2 py-0.5 rounded-full">Admin</span>
+                    <h2 class="text-base font-bold font-display text-slate-900">Akun Penyelenggara Menunggu</h2>
+                    <p class="text-xs text-slate-500">Pengajuan akun baru yang perlu diverifikasi</p>
                 </div>
-            </div>
-            <div class="flex items-center gap-4">
-                <a href="{{ route('home') }}" class="text-xs text-blue-600 hover:text-blue-800 font-medium inline-flex items-center gap-1 hover:underline">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                    <span>Lihat Beranda</span>
+                <a href="{{ route('admin.organizers.index') }}" class="text-xs font-semibold text-blue-600 hover:underline">
+                    Lihat Semua
                 </a>
-                <span class="text-sm text-slate-600">{{ $user->name }}</span>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit"
-                            class="text-sm text-red-600 hover:text-red-700 font-semibold hover:underline transition">
-                        Keluar
-                    </button>
-                </form>
             </div>
-        </div>
-    </nav>
+            <div class="divide-y divide-slate-100">
+                @forelse ($recentPendingOrganizers as $organizer)
+                    <div class="px-6 py-4 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition">
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold text-slate-900 truncate">
+                                {{ $organizer->institution_name ?: $organizer->name }}
+                            </p>
+                            <p class="text-xs text-slate-500 truncate mt-0.5">
+                                PJ: {{ $organizer->name }} • {{ $organizer->email }}
+                            </p>
+                        </div>
+                        <a href="{{ route('admin.organizers.show', $organizer) }}"
+                           class="shrink-0 px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-semibold transition">
+                            Periksa
+                        </a>
+                    </div>
+                @empty
+                    <div class="px-6 py-8 text-center text-sm text-slate-500">
+                        Tidak ada akun penyelenggara yang menunggu persetujuan.
+                    </div>
+                @endforelse
+            </div>
+        </section>
 
-    <!-- Content -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div class="mb-8">
-            <h1 class="text-2xl font-bold font-['Poppins'] text-slate-900">Dashboard Admin</h1>
-            <p class="text-slate-500 mt-1">Selamat datang kembali, <strong>{{ $user->name }}</strong>!</p>
-        </div>
-
-        <!-- Cards statistik placeholder -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
-                <p class="text-sm text-slate-500 font-medium">Total Penyelenggara</p>
-                <p class="text-3xl font-bold text-slate-900 mt-1">—</p>
+        {{-- Antrean Verifikasi Pengajuan Lomba --}}
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-bold font-display text-slate-900">Pengajuan Lomba Menunggu</h2>
+                    <p class="text-xs text-slate-500">Proposal lomba dari penyelenggara yang menunggu persetujuan</p>
+                </div>
+                <a href="{{ route('admin.competitions.index') }}" class="text-xs font-semibold text-blue-600 hover:underline">
+                    Lihat Semua
+                </a>
             </div>
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
-                <p class="text-sm text-slate-500 font-medium">Total Event Aktif</p>
-                <p class="text-3xl font-bold text-slate-900 mt-1">—</p>
+            <div class="divide-y divide-slate-100">
+                @forelse ($recentPendingCompetitions as $competition)
+                    <div class="px-6 py-4 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition">
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold text-slate-900 truncate">{{ $competition->title }}</p>
+                            <p class="text-xs text-slate-500 truncate mt-0.5">
+                                {{ $competition->organizer }} • {{ $competition->category_label }}
+                            </p>
+                        </div>
+                        <a href="{{ route('admin.competitions.show', $competition) }}"
+                           class="shrink-0 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold transition">
+                            Tinjau
+                        </a>
+                    </div>
+                @empty
+                    <div class="px-6 py-8 text-center text-sm text-slate-500">
+                        Tidak ada pengajuan lomba yang menunggu persetujuan.
+                    </div>
+                @endforelse
             </div>
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
-                <p class="text-sm text-slate-500 font-medium">Total Peserta</p>
-                <p class="text-3xl font-bold text-slate-900 mt-1">—</p>
-            </div>
-        </div>
-
-        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-5 text-sm text-blue-800">
-            ℹ️ Dashboard ini sedang dalam pengembangan. Fitur lengkap akan segera tersedia.
-        </div>
-    </main>
-</body>
-</html>
+        </section>
+    </div>
+@endsection

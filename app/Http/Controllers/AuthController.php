@@ -180,11 +180,25 @@ class AuthController extends Controller
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return back()
+            $reason = $user->rejection_reason
+                ? ' Alasan: ' . $user->rejection_reason . '.'
+                : '';
+
+            $reapplyHint = $user->role === 'penyelenggara'
+                ? ' Anda dapat memperbaiki data dan mendaftar ulang melalui halaman pendaftaran Penyelenggara.'
+                : ' Silakan hubungi administrator untuk informasi lebih lanjut.';
+
+            $redirect = back()
                 ->withInput($request->only('email', 'remember'))
                 ->withErrors([
-                    'email' => 'Akun Anda telah ditolak. Silakan hubungi administrator untuk informasi lebih lanjut.',
+                    'email' => 'Akun Anda telah ditolak.' . $reason . $reapplyHint,
                 ]);
+
+            if ($user->role === 'penyelenggara') {
+                $redirect->with('rejected_reapply_url', route('register', ['role' => 'penyelenggara']));
+            }
+
+            return $redirect;
         }
 
         return null;

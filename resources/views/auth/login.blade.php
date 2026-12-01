@@ -184,6 +184,17 @@
                         </div>
                     @endif
 
+                    @if (session('rejected_reapply_url'))
+                        <div class="mb-5 bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl px-4 py-3 text-xs sm:text-sm space-y-2">
+                            <p class="font-semibold">Pendaftaran Penyelenggara Ditolak</p>
+                            <p class="text-amber-800">{{ $errors->first('email') }}</p>
+                            <a href="{{ session('rejected_reapply_url') }}"
+                               class="inline-flex items-center gap-1.5 font-semibold text-blue-700 hover:text-blue-800 hover:underline">
+                                <span>Daftar Ulang Sekarang →</span>
+                            </a>
+                        </div>
+                    @endif
+
                     {{-- Tombol Masuk dengan Google --}}
                     <a href="{{ route('auth.google.redirect', ['intent' => 'login']) }}"
                        class="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-200 text-slate-700 text-sm font-semibold shadow-2xs transition">

@@ -10,7 +10,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Throwable;
 
@@ -50,10 +52,19 @@ class RegisterController extends Controller
     {
         $role = $request->input('role', 'peserta');
 
+        $emailUniqueRule = $role === 'penyelenggara'
+            ? Rule::unique('users', 'email')->where(function ($query): void {
+                $query->where(function ($q): void {
+                    $q->where('role', '!=', 'penyelenggara')
+                        ->orWhere('status_akun', '!=', 'ditolak');
+                });
+            })
+            : Rule::unique('users', 'email');
+
         $validated = $request->validate([
             'role'     => ['required', 'string', 'in:peserta,penyelenggara'],
             'name'     => ['required', 'string', 'max:255'],
-            'email'    => ['required', 'string', 'email', 'max:255', new RealEmail, 'unique:users,email'],
+            'email'    => ['required', 'string', 'email', 'max:255', new RealEmail, $emailUniqueRule],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'terms'    => ['accepted'],
         ], [
@@ -123,7 +134,9 @@ class RegisterController extends Controller
         $role = $draft['role'];
         $isGoogle = ($draft['source'] ?? 'email') === 'google';
 
-        if (User::where('email', $draft['email'])->exists()) {
+        $existingUser = User::where('email', $draft['email'])->first();
+
+        if ($existingUser !== null && ! ($role === 'penyelenggara' && $existingUser->role === 'penyelenggara' && $existingUser->status_akun === 'ditolak')) {
             $request->session()->forget('registration_draft');
 
             return redirect()
@@ -156,6 +169,7 @@ class RegisterController extends Controller
                 'institution_address' => ['required', 'string'],
                 'institution_website' => ['nullable', 'url', 'max:255'],
                 'document_link'       => ['nullable', 'url', 'max:500'],
+                'legal_document'      => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
                 'phone'               => ['required', 'string', 'max:30'],
             ], [
                 'institution_name.required'    => 'Nama lembaga / penyelenggara wajib diisi.',
@@ -164,6 +178,8 @@ class RegisterController extends Controller
                 'institution_address.required' => 'Alamat lengkap kantor / institusi wajib diisi.',
                 'institution_website.url'      => 'Format URL website tidak valid (awalan https://).',
                 'document_link.url'            => 'Format tautan dokumen tidak valid (awalan https://).',
+                'legal_document.mimes'         => 'Berkas legalitas harus berformat PDF, JPG, JPEG, atau PNG.',
+                'legal_document.max'           => 'Ukuran berkas legalitas maksimal 5 MB.',
                 'phone.required'               => 'Nomor WhatsApp aktif wajib diisi.',
             ]);
         }
@@ -177,6 +193,9 @@ class RegisterController extends Controller
             'password'          => $isGoogle ? Hash::make(Str::random(32)) : $draft['password_hash'],
             'role'              => $role,
             'status_akun'       => $role === 'penyelenggara' ? 'menunggu' : 'aktif',
+            'rejection_reason'  => null,
+            'verified_by'       => null,
+            'verified_at'       => null,
             'phone'             => trim($validated['phone']),
         ];
 
@@ -194,9 +213,21 @@ class RegisterController extends Controller
             $userData['institution_address'] = trim($validated['institution_address']);
             $userData['institution_website'] = ! empty($validated['institution_website']) ? trim($validated['institution_website']) : null;
             $userData['document_link']       = ! empty($validated['document_link']) ? trim($validated['document_link']) : null;
+
+            if ($request->hasFile('legal_document')) {
+                if ($existingUser?->legal_document_path) {
+                    Storage::disk('local')->delete($existingUser->legal_document_path);
+                }
+                $userData['legal_document_path'] = $request->file('legal_document')->store('organizer-documents', 'local');
+            }
         }
 
-        $user = User::create($userData);
+        if ($existingUser !== null) {
+            $existingUser->update($userData);
+            $user = $existingUser->fresh();
+        } else {
+            $user = User::create($userData);
+        }
         $request->session()->forget('registration_draft');
 
         if ($role === 'penyelenggara') {
