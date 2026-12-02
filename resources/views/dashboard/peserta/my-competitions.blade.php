@@ -116,6 +116,14 @@
                             </div>
                         @endif
 
+                        {{-- Lokasi Pelaksanaan Ujian & Rute Google Maps (IT Del) --}}
+                        @include('dashboard.peserta.partials.venue-map-card', [
+                            'competition' => $reg->competition,
+                            'registration' => $reg,
+                            'mapId' => 'reg-venue-'.$reg->id,
+                            'compact' => true,
+                        ])
+
                         {{-- Info Tim (Jika Lomba Tim) --}}
                         @if ($reg->team_name)
                             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
@@ -180,8 +188,13 @@
                             </div>
                         </div>
 
-                        {{-- Form Upload Bukti Pembayaran & Berkas (jika belum terverifikasi) --}}
-                        @if (! $reg->isVerified())
+                        {{-- Form Upload Bukti Pembayaran & Berkas (hanya tampil jika belum mengunggah atau perlu revisi) --}}
+                        @php
+                            $needsDocumentUpload = in_array($reg->status, ['menunggu_pembayaran', 'revisi'], true)
+                                || ($reg->status === 'menunggu_verifikasi' && $reg->competition->registration_fee > 0 && empty($reg->payment_proof_path));
+                        @endphp
+
+                        @if ($needsDocumentUpload)
                             <form method="POST"
                                   action="{{ route('peserta.registrations.upload', $reg) }}"
                                   enctype="multipart/form-data"
@@ -189,7 +202,9 @@
                                 @csrf
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                     <div>
-                                        <h3 class="text-sm font-bold font-display text-slate-900">Unggah Bukti Pembayaran & Berkas</h3>
+                                        <h3 class="text-sm font-bold font-display text-slate-900">
+                                            {{ $reg->status === 'revisi' ? 'Unggah Ulang Berkas Perbaikan' : 'Unggah Bukti Pembayaran & Berkas' }}
+                                        </h3>
                                         <p class="text-xs text-slate-500">Format JPG, PNG, atau PDF (maks. 4 MB). Rekening BNI Del Olympic: <strong>0812-3456-7890</strong>.</p>
                                     </div>
                                 </div>
@@ -236,6 +251,13 @@
                                     </button>
                                 </div>
                             </form>
+                        @elseif ($reg->status === 'menunggu_verifikasi')
+                            <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-100 flex items-center gap-2.5 text-xs text-blue-800">
+                                <svg class="w-4 h-4 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                <span>Berkas dan bukti pembayaran Anda sudah diterima dan sedang diperiksa oleh panitia.</span>
+                            </div>
                         @endif
                     </div>
                 </article>

@@ -48,6 +48,51 @@
                 </section>
             @endif
 
+            {{-- Lokasi Ujian & Rute Google Maps (IT Del) untuk Peserta Terdaftar --}}
+            @if ($registrations->isNotEmpty())
+                @php
+                    $firstRegistration = $registrations->first();
+                    $firstCompetition = $firstRegistration->competition;
+                @endphp
+                <section id="lokasi-ujian" class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-bold font-display text-slate-900">Lokasi Ujian & Rute Google Maps</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">
+                                Panduan lokasi gedung pelaksanaan ujian di Kampus Institut Teknologi Del dan petunjuk arah dari posisi Anda.
+                            </p>
+                        </div>
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-[11px] font-semibold self-start sm:self-auto">
+                            Kampus IT Del
+                        </span>
+                    </div>
+
+                    @if ($registrations->count() > 1)
+                        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Pilih lokasi kompetisi">
+                            @foreach ($registrations as $idx => $reg)
+                                <button type="button"
+                                        onclick="selectScheduleVenue(this)"
+                                        data-target="schedule-venue-map"
+                                        data-name="{{ $reg->competition->resolvedVenueName() }}"
+                                        data-address="{{ $reg->competition->resolvedVenueAddress() }}"
+                                        data-embed="{{ $reg->competition->googleMapsEmbedUrl() }}"
+                                        data-directions="{{ $reg->competition->googleMapsDirectionsUrl() }}"
+                                        class="schedule-venue-tab px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer {{ $idx === 0 ? 'bg-blue-600 text-white border-blue-600 shadow-2xs' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-blue-300 hover:text-blue-700' }}">
+                                    {{ $reg->competition->short_title }}
+                                </button>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    @include('dashboard.peserta.partials.venue-map-card', [
+                        'competition' => $firstCompetition,
+                        'registration' => $firstRegistration,
+                        'mapId' => 'schedule-venue-map',
+                        'compact' => false,
+                    ])
+                </section>
+            @endif
+
             {{-- Timeline Jadwal Mendatang --}}
             <section class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-5 sm:p-6">
                 <h2 class="text-base font-bold font-display text-slate-900 mb-4">Timeline Jadwal Kompetisi</h2>
@@ -124,3 +169,31 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+    function selectScheduleVenue(button) {
+        const targetId = button.getAttribute('data-target');
+        const nameEl = document.getElementById(targetId + '-name');
+        const addressEl = document.getElementById(targetId + '-address');
+        const iframeEl = document.getElementById(targetId + '-iframe');
+        const directionsEl = document.getElementById(targetId + '-directions');
+
+        if (nameEl) nameEl.textContent = button.getAttribute('data-name') || '';
+        if (addressEl) addressEl.textContent = button.getAttribute('data-address') || '';
+        if (iframeEl) iframeEl.setAttribute('src', button.getAttribute('data-embed') || '');
+        if (directionsEl) directionsEl.setAttribute('href', button.getAttribute('data-directions') || '#');
+
+        document.querySelectorAll('.schedule-venue-tab').forEach((tab) => {
+            const active = tab === button;
+            tab.classList.toggle('bg-blue-600', active);
+            tab.classList.toggle('text-white', active);
+            tab.classList.toggle('border-blue-600', active);
+            tab.classList.toggle('shadow-2xs', active);
+            tab.classList.toggle('bg-slate-50', !active);
+            tab.classList.toggle('text-slate-600', !active);
+            tab.classList.toggle('border-slate-200', !active);
+        });
+    }
+</script>
+@endpush

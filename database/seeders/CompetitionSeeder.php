@@ -97,6 +97,9 @@ class CompetitionSeeder extends Seeder
                 'group_link' => 'https://chat.whatsapp.com/delolympic-dmsc-2026',
                 'contact_person' => 'Panitia DMSC — +62 812-3456-7890 (WA)',
                 'exam_link' => 'https://cbt.delolympic.id/dmsc-2026',
+                'venue_name' => 'Auditorium & Gedung Kuliah Umum (GD 5) Kampus IT Del',
+                'venue_address' => 'Jl. Sisingamangaraja, Sitoluama, Kec. Laguboti, Kab. Toba, Sumatera Utara 22381',
+                'maps_query' => 'Institut Teknologi Del, Sitoluama, Laguboti, Toba, Sumatera Utara',
             ]
         );
 
@@ -182,6 +185,9 @@ class CompetitionSeeder extends Seeder
                 'group_link' => 'https://chat.whatsapp.com/delolympic-posi-2026',
                 'contact_person' => 'Sekretariat POSI x Del — +62 813-7788-9900 (WA)',
                 'exam_link' => 'https://cbt.delolympic.id/posi-2026',
+                'venue_name' => 'Gedung Serbaguna Kampus Institut Teknologi Del',
+                'venue_address' => 'Jl. Sisingamangaraja, Sitoluama, Kec. Laguboti, Kab. Toba, Sumatera Utara 22381',
+                'maps_query' => 'Institut Teknologi Del, Sitoluama, Laguboti, Toba, Sumatera Utara',
             ]
         );
 
@@ -266,6 +272,9 @@ class CompetitionSeeder extends Seeder
                 'group_link' => 'https://chat.whatsapp.com/delolympic-deltech-2026',
                 'contact_person' => 'Panitia Del Tech — +62 821-4455-6677 (WA)',
                 'exam_link' => 'https://submission.delolympic.id/del-tech-2026',
+                'venue_name' => 'Gedung Laboratorium Informatika (FITE) Kampus IT Del',
+                'venue_address' => 'Jl. Sisingamangaraja, Sitoluama, Kec. Laguboti, Kab. Toba, Sumatera Utara 22381',
+                'maps_query' => 'Institut Teknologi Del, Sitoluama, Laguboti, Toba, Sumatera Utara',
             ]
         );
 

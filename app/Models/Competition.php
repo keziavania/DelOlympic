@@ -50,6 +50,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'group_link',
     'contact_person',
     'exam_link',
+    'venue_name',
+    'venue_address',
+    'maps_query',
 ])]
 class Competition extends Model
 {
@@ -191,5 +194,45 @@ class Competition extends Model
             'ditolak' => 'Ditolak',
             default => ucfirst((string) $this->approval_status),
         };
+    }
+
+    /**
+     * Nama lokasi / gedung pelaksanaan ujian di Kampus IT Del.
+     */
+    public function resolvedVenueName(): string
+    {
+        return $this->venue_name ?: 'Kampus Institut Teknologi Del (IT Del)';
+    }
+
+    /**
+     * Alamat lengkap lokasi ujian.
+     */
+    public function resolvedVenueAddress(): string
+    {
+        return $this->venue_address ?: 'Jl. Sisingamangaraja, Sitoluama, Kec. Laguboti, Kab. Toba, Sumatera Utara 22381';
+    }
+
+    /**
+     * Query pencarian lokasi untuk Google Maps.
+     */
+    public function resolvedMapsQuery(): string
+    {
+        return $this->maps_query ?: 'Institut Teknologi Del, Sitoluama, Laguboti, Toba, Sumatera Utara';
+    }
+
+    /**
+     * URL iframe Google Maps Embed interaktif tanpa memerlukan API key berbayar.
+     */
+    public function googleMapsEmbedUrl(): string
+    {
+        return 'https://maps.google.com/maps?q='.rawurlencode($this->resolvedMapsQuery()).'&t=&z=16&ie=UTF8&iwloc=&output=embed';
+    }
+
+    /**
+     * URL Google Maps Directions untuk membuka navigasi rute dari posisi peserta ke IT Del.
+     */
+    public function googleMapsDirectionsUrl(): string
+    {
+        return 'https://www.google.com/maps/dir/?api=1&destination='.rawurlencode($this->resolvedMapsQuery());
     }
 }

@@ -81,10 +81,23 @@
                             • Bidang: <strong>{{ $existingRegistration->branch }}</strong>
                         @endif
                     </p>
+                    <p class="text-xs text-emerald-800 mt-1">
+                        Lokasi Ujian: <strong>{{ $competition->resolvedVenueName() }}</strong>
+                    </p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 flex-shrink-0">
+            <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+                <a href="{{ $competition->googleMapsDirectionsUrl() }}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-emerald-300 hover:bg-emerald-100/70 text-emerald-800 text-xs font-semibold transition">
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <span>Rute Google Maps</span>
+                </a>
                 @if ($existingRegistration->isVerified())
                     <a href="{{ route('peserta.registrations.card', $existingRegistration) }}"
                        class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">

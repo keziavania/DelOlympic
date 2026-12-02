@@ -217,4 +217,55 @@ class PesertaDashboardTest extends TestCase
             'grade' => 'Kelas XII',
         ]);
     }
+
+    public function test_registered_peserta_sees_it_del_exam_venue_and_google_maps_routes(): void
+    {
+        $this->seed(CompetitionSeeder::class);
+        $peserta = $this->createPeserta();
+        $dmsc = Competition::where('slug', 'dmsc-2026')->firstOrFail();
+
+        // Sebelum mendaftar, bagian lokasi ujian terdaftarkan belum muncul di halaman jadwal
+        $this->actingAs($peserta)
+            ->get(route('peserta.schedule'))
+            ->assertOk()
+            ->assertDontSee('Lokasi Ujian & Rute Google Maps', false);
+
+        // Setelah mendaftar DMSC, lokasi ujian IT Del dan link Google Maps langsung muncul
+        $registration = CompetitionRegistration::create([
+            'user_id' => $peserta->id,
+            'competition_id' => $dmsc->id,
+            'registration_number' => 'DEL-DMSC-2026-7777',
+            'branch' => 'Matematika',
+            'status' => 'terverifikasi',
+            'verified_at' => now(),
+        ]);
+
+        $expectedVenue = $dmsc->resolvedVenueName();
+        $expectedDirectionsUrl = $dmsc->googleMapsDirectionsUrl();
+
+        $this->actingAs($peserta)
+            ->get(route('peserta.schedule'))
+            ->assertOk()
+            ->assertSee('Lokasi Ujian & Rute Google Maps', false)
+            ->assertSee($expectedVenue, false)
+            ->assertSee($expectedDirectionsUrl, false);
+
+        $this->actingAs($peserta)
+            ->get(route('peserta.registrations.index'))
+            ->assertOk()
+            ->assertSee($expectedVenue, false)
+            ->assertSee($expectedDirectionsUrl, false);
+
+        $this->actingAs($peserta)
+            ->get(route('peserta.registrations.card', $registration))
+            ->assertOk()
+            ->assertSee($expectedVenue, false)
+            ->assertSee($expectedDirectionsUrl, false);
+
+        $this->actingAs($peserta)
+            ->get(route('peserta.competitions.show', $dmsc))
+            ->assertOk()
+            ->assertSee($expectedVenue, false)
+            ->assertSee($expectedDirectionsUrl, false);
+    }
 }
