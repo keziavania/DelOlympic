@@ -61,27 +61,46 @@
 
     {{-- Existing Registration Banner --}}
     @if ($existingRegistration)
-        <div class="mb-6 bg-emerald-50 border border-emerald-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        @php
+            $bannerTone = match ($existingRegistration->status) {
+                'terverifikasi' => 'bg-emerald-50 border-emerald-200 text-emerald-900',
+                'revisi' => 'bg-orange-50 border-orange-200 text-orange-900',
+                'ditolak' => 'bg-red-50 border-red-200 text-red-900',
+                default => 'bg-blue-50 border-blue-200 text-blue-900',
+            };
+            $bannerHeading = match ($existingRegistration->status) {
+                'terverifikasi' => 'Pendaftaran & Berkas Anda Telah Terverifikasi',
+                'revisi' => 'Berkas Pendaftaran Memerlukan Perbaikan',
+                'ditolak' => 'Pendaftaran Anda Ditolak Penyelenggara',
+                default => 'Anda sudah terdaftar di kompetisi ini',
+            };
+        @endphp
+        <div class="mb-6 border rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 {{ $bannerTone }}">
             <div class="flex items-start gap-3">
-                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-white/80 flex items-center justify-center flex-shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                 </div>
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <h2 class="text-sm font-bold text-emerald-900">Anda sudah terdaftar di kompetisi ini</h2>
+                        <h2 class="text-sm font-bold">{{ $bannerHeading }}</h2>
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border {{ $existingRegistration->statusBadgeClasses() }}">
                             {{ $existingRegistration->statusLabel() }}
                         </span>
                     </div>
-                    <p class="text-xs text-emerald-800 mt-1">
+                    <p class="text-xs opacity-90 mt-1">
                         Nomor Registrasi: <strong class="font-mono">{{ $existingRegistration->registration_number }}</strong>
                         @if ($existingRegistration->branch)
                             • Bidang: <strong>{{ $existingRegistration->branch }}</strong>
                         @endif
                     </p>
-                    <p class="text-xs text-emerald-800 mt-1">
+                    @if (in_array($existingRegistration->status, ['revisi', 'ditolak'], true) && $existingRegistration->admin_notes)
+                        <p class="text-xs font-semibold mt-1">
+                            Alasan Penyelenggara: {{ $existingRegistration->admin_notes }}
+                        </p>
+                    @endif
+                    <p class="text-xs opacity-90 mt-1">
                         Lokasi Ujian: <strong>{{ $competition->resolvedVenueName() }}</strong>
                     </p>
                 </div>
@@ -91,7 +110,7 @@
                 <a href="{{ $competition->googleMapsDirectionsUrl() }}"
                    target="_blank"
                    rel="noopener noreferrer"
-                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-emerald-300 hover:bg-emerald-100/70 text-emerald-800 text-xs font-semibold transition">
+                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-semibold transition">
                     <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -103,10 +122,10 @@
                        class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
                         Unduh Kartu Peserta
                     </a>
-                @else
+                @elseif ($existingRegistration->status !== 'ditolak')
                     <a href="{{ route('peserta.registrations.index') }}#upload-{{ $existingRegistration->id }}"
                        class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">
-                        Kelola / Unggah Berkas
+                        {{ $existingRegistration->status === 'revisi' ? 'Unggah Ulang Berkas' : 'Kelola / Unggah Berkas' }}
                     </a>
                 @endif
             </div>

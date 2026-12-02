@@ -16,6 +16,41 @@
         </a>
     </div>
 
+    @if (isset($unreadNotifications) && $unreadNotifications->isNotEmpty())
+        <div class="mb-6 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-sm font-bold font-display text-slate-900">Notifikasi Verifikasi Terbaru dari Penyelenggara</h2>
+                <form method="POST" action="{{ route('peserta.notifications.read') }}">
+                    @csrf
+                    <button type="submit" class="text-xs font-semibold text-blue-600 hover:underline cursor-pointer">
+                        Tandai semua dibaca
+                    </button>
+                </form>
+            </div>
+            <div class="space-y-2">
+                @foreach ($unreadNotifications as $notif)
+                    @php
+                        $data = $notif->data;
+                        $notifStatus = $data['status'] ?? 'info';
+                        $notifClass = match ($notifStatus) {
+                            'terverifikasi' => 'bg-emerald-50 border-emerald-200 text-emerald-900',
+                            'revisi' => 'bg-orange-50 border-orange-200 text-orange-900',
+                            'ditolak' => 'bg-red-50 border-red-200 text-red-900',
+                            default => 'bg-blue-50 border-blue-200 text-blue-900',
+                        };
+                    @endphp
+                    <div class="p-3 rounded-xl border text-xs {{ $notifClass }}">
+                        <p class="font-bold">{{ $data['title'] ?? 'Pembaruan Status' }}</p>
+                        <p class="mt-0.5">{{ $data['message'] ?? '' }}</p>
+                        @if (! empty($data['reason']))
+                            <p class="mt-1 font-semibold">Alasan / Catatan: {{ $data['reason'] }}</p>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     @if ($registrations->isEmpty())
         <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center">
             <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-4">
@@ -89,30 +124,58 @@
 
                     {{-- Progress Stepper --}}
                     <div class="px-5 sm:px-6 py-4 bg-slate-50/70 border-b border-slate-100">
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                            @foreach ($steps as $idx => $label)
-                                @php
-                                    $stepNum = $idx + 1;
-                                    $isDone = $step > $stepNum || ($step === 4 && $stepNum === 4);
-                                    $isCurrent = $step === $stepNum && ! $isDone;
-                                @endphp
-                                <div class="flex flex-col gap-1.5">
-                                    <div class="h-2 rounded-full {{ $isDone ? 'bg-emerald-500' : ($isCurrent ? 'bg-blue-600' : 'bg-slate-200') }}"></div>
-                                    <span class="text-xs font-medium {{ $isDone ? 'text-emerald-700 font-semibold' : ($isCurrent ? 'text-blue-700 font-semibold' : 'text-slate-400') }}">
-                                        {{ $isDone ? '✓ ' : ($isCurrent ? '● ' : '') }}{{ $label }}
-                                    </span>
-                                </div>
-                            @endforeach
-                        </div>
+                        @if ($reg->status === 'ditolak')
+                            <div class="flex items-center gap-2 text-xs font-semibold text-red-700">
+                                <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>
+                                <span>Status Akhir: Pendaftaran Ditolak oleh Penyelenggara</span>
+                            </div>
+                        @else
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                @foreach ($steps as $idx => $label)
+                                    @php
+                                        $stepNum = $idx + 1;
+                                        $isDone = $step > $stepNum || ($step === 4 && $stepNum === 4);
+                                        $isCurrent = $step === $stepNum && ! $isDone;
+                                    @endphp
+                                    <div class="flex flex-col gap-1.5">
+                                        <div class="h-2 rounded-full {{ $isDone ? 'bg-emerald-500' : ($isCurrent ? 'bg-blue-600' : 'bg-slate-200') }}"></div>
+                                        <span class="text-xs font-medium {{ $isDone ? 'text-emerald-700 font-semibold' : ($isCurrent ? 'text-blue-700 font-semibold' : 'text-slate-400') }}">
+                                            {{ $isDone ? '✓ ' : ($isCurrent ? '● ' : '') }}{{ $label }}
+                                        </span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
                     </div>
 
                     {{-- Body Details --}}
                     <div class="p-5 sm:p-6 space-y-5">
-                        {{-- Catatan Panitia --}}
-                        @if ($reg->admin_notes)
-                            <div class="p-3.5 rounded-xl border text-xs leading-relaxed {{ $reg->status === 'revisi' ? 'bg-orange-50 border-orange-200 text-orange-800' : ($reg->isVerified() ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-blue-50 border-blue-100 text-blue-800') }}">
-                                <strong class="block mb-0.5">Catatan Panitia:</strong>
-                                {{ $reg->admin_notes }}
+                        {{-- Catatan Penyelenggara / Panitia --}}
+                        @if ($reg->admin_notes || $reg->isVerified())
+                            @php
+                                $noteBoxClass = match ($reg->status) {
+                                    'terverifikasi' => 'bg-emerald-50 border-emerald-200 text-emerald-900',
+                                    'revisi' => 'bg-orange-50 border-orange-200 text-orange-900',
+                                    'ditolak' => 'bg-red-50 border-red-200 text-red-900',
+                                    default => 'bg-blue-50 border-blue-100 text-blue-800',
+                                };
+                                $noteHeading = match ($reg->status) {
+                                    'terverifikasi' => '✓ Berkas & Pendaftaran Terverifikasi Penyelenggara',
+                                    'revisi' => 'Perlu Perbaikan Berkas (Dari Penyelenggara)',
+                                    'ditolak' => 'Pendaftaran Ditolak (Dari Penyelenggara)',
+                                    default => 'Catatan Panitia',
+                                };
+                            @endphp
+                            <div class="p-3.5 rounded-xl border text-xs leading-relaxed {{ $noteBoxClass }}">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-0.5">
+                                    <strong>{{ $noteHeading }}</strong>
+                                    @if ($reg->verified_at)
+                                        <span class="text-[11px] opacity-80">Diverifikasi: {{ $reg->verified_at->format('d M Y, H:i') }}</span>
+                                    @endif
+                                </div>
+                                @if ($reg->admin_notes)
+                                    <p>{{ $reg->admin_notes }}</p>
+                                @endif
                             </div>
                         @endif
 
@@ -159,7 +222,7 @@
                                     </strong>
                                 </div>
                                 @if ($reg->payment_proof_path)
-                                    <a href="{{ asset('storage/'.$reg->payment_proof_path) }}" target="_blank" class="text-blue-600 font-semibold hover:underline">Lihat</a>
+                                    <a href="{{ route('peserta.registrations.document', [$reg, 'payment_proof']) }}" target="_blank" class="text-blue-600 font-semibold hover:underline">Lihat</a>
                                 @endif
                             </div>
 
@@ -171,7 +234,7 @@
                                     </strong>
                                 </div>
                                 @if ($reg->student_card_path)
-                                    <a href="{{ asset('storage/'.$reg->student_card_path) }}" target="_blank" class="text-blue-600 font-semibold hover:underline">Lihat</a>
+                                    <a href="{{ route('peserta.registrations.document', [$reg, 'student_card']) }}" target="_blank" class="text-blue-600 font-semibold hover:underline">Lihat</a>
                                 @endif
                             </div>
 
@@ -183,7 +246,7 @@
                                     </strong>
                                 </div>
                                 @if ($reg->recommendation_letter_path)
-                                    <a href="{{ asset('storage/'.$reg->recommendation_letter_path) }}" target="_blank" class="text-blue-600 font-semibold hover:underline">Lihat</a>
+                                    <a href="{{ route('peserta.registrations.document', [$reg, 'recommendation_letter']) }}" target="_blank" class="text-blue-600 font-semibold hover:underline">Lihat</a>
                                 @endif
                             </div>
                         </div>

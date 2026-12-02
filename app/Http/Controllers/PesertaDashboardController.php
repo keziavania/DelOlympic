@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class PesertaDashboardController extends Controller
 {
@@ -53,6 +54,11 @@ class PesertaDashboardController extends Controller
         $verifiedCount = $registrations->where('status', 'terverifikasi')->count();
         $actionNeededCount = $registrations->whereIn('status', ['menunggu_pembayaran', 'revisi'])->count();
         $pendingVerifyCount = $registrations->where('status', 'menunggu_verifikasi')->count();
+        $revisedCount = $registrations->where('status', 'revisi')->count();
+        $rejectedCount = $registrations->where('status', 'ditolak')->count();
+
+        $notifications = $user->notifications()->latest()->take(6)->get();
+        $unreadNotificationCount = $user->unreadNotifications()->count();
 
         $upcomingSchedules = $this->buildUpcomingSchedules($registrations, $allCompetitions);
         $nearestSchedule = $upcomingSchedules->first();
@@ -76,6 +82,10 @@ class PesertaDashboardController extends Controller
             'verifiedCount' => $verifiedCount,
             'actionNeededCount' => $actionNeededCount,
             'pendingVerifyCount' => $pendingVerifyCount,
+            'revisedCount' => $revisedCount,
+            'rejectedCount' => $rejectedCount,
+            'notifications' => $notifications,
+            'unreadNotificationCount' => $unreadNotificationCount,
             'upcomingSchedules' => $upcomingSchedules->take(4),
             'nearestSchedule' => $nearestSchedule,
             'announcements' => $announcements,
@@ -298,10 +308,49 @@ class PesertaDashboardController extends Controller
             ->latest()
             ->get();
 
+        $unreadNotifications = $user->unreadNotifications()->latest()->take(5)->get();
+
         return view('dashboard.peserta.my-competitions', [
             'user' => $user,
             'registrations' => $registrations,
+            'unreadNotifications' => $unreadNotifications,
         ]);
+    }
+
+    /**
+     * Lihat berkas pendaftaran milik peserta secara aman.
+     */
+    public function document(CompetitionRegistration $registration, string $type): BinaryFileResponse
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        abort_unless($registration->user_id === $user->id, 403);
+
+        $path = match ($type) {
+            'payment_proof' => $registration->payment_proof_path,
+            'student_card' => $registration->student_card_path,
+            'recommendation_letter' => $registration->recommendation_letter_path,
+            default => null,
+        };
+
+        if (empty($path) || ! Storage::disk('public')->exists($path)) {
+            abort(404, 'Berkas tidak ditemukan.');
+        }
+
+        return response()->file(Storage::disk('public')->path($path));
+    }
+
+    /**
+     * Tandai seluruh notifikasi verifikasi peserta sebagai sudah dibaca.
+     */
+    public function markNotificationsRead(): RedirectResponse
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        $user->unreadNotifications->markAsRead();
+
+        return back()->with('success', 'Notifikasi status pendaftaran telah ditandai dibaca.');
     }
 
     /**

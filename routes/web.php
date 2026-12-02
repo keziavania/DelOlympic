@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\PenyelenggaraCompetitionController;
+use App\Http\Controllers\PenyelenggaraRegistrationController;
 use App\Http\Controllers\PesertaDashboardController;
 use App\Http\Controllers\RegisterController;
 use Illuminate\Support\Facades\Route;
@@ -101,10 +102,19 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 // Dashboard Penyelenggara
 Route::middleware(['auth', 'role:penyelenggara'])->prefix('penyelenggara')->name('penyelenggara.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'penyelenggaraDashboard'])->name('dashboard');
+    Route::get('/lomba', [PenyelenggaraCompetitionController::class, 'index'])->name('competitions.index');
     Route::post('/lomba', [PenyelenggaraCompetitionController::class, 'store'])->name('competitions.store');
     Route::put('/lomba/{competition}', [PenyelenggaraCompetitionController::class, 'update'])->name('competitions.update');
     Route::post('/lomba/{competition}/publikasikan', [PenyelenggaraCompetitionController::class, 'publish'])->name('competitions.publish');
     Route::post('/notifikasi/baca-semua', [PenyelenggaraCompetitionController::class, 'markNotificationsRead'])->name('notifications.read');
+
+    // Verifikasi Berkas & Status Pendaftaran Peserta
+    Route::get('/peserta', [PenyelenggaraRegistrationController::class, 'index'])->name('participants.index');
+    Route::get('/peserta/{registration}', [PenyelenggaraRegistrationController::class, 'show'])->name('participants.show');
+    Route::get('/peserta/{registration}/berkas/{type}', [PenyelenggaraRegistrationController::class, 'document'])->name('participants.document');
+    Route::post('/peserta/{registration}/terima', [PenyelenggaraRegistrationController::class, 'approve'])->name('participants.approve');
+    Route::post('/peserta/{registration}/revisi', [PenyelenggaraRegistrationController::class, 'revise'])->name('participants.revise');
+    Route::post('/peserta/{registration}/tolak', [PenyelenggaraRegistrationController::class, 'reject'])->name('participants.reject');
 });
 
 // Dashboard Peserta (Wajib Email Terverifikasi)
@@ -119,9 +129,11 @@ Route::middleware(['auth', 'verified', 'role:peserta'])->prefix('peserta')->name
     // Lomba Saya, Unggah Berkas, & Kartu Peserta
     Route::get('/lomba-saya', [PesertaDashboardController::class, 'myCompetitions'])->name('registrations.index');
     Route::post('/lomba-saya/{registration}/berkas', [PesertaDashboardController::class, 'uploadDocuments'])->name('registrations.upload');
+    Route::get('/lomba-saya/{registration}/berkas/{type}', [PesertaDashboardController::class, 'document'])->name('registrations.document');
     Route::get('/lomba-saya/{registration}/kartu', [PesertaDashboardController::class, 'participantCard'])->name('registrations.card');
 
-    // Jadwal, Pengumuman, Sertifikat, & Profil
+    // Notifikasi, Jadwal, Pengumuman, Sertifikat, & Profil
+    Route::post('/notifikasi/baca-semua', [PesertaDashboardController::class, 'markNotificationsRead'])->name('notifications.read');
     Route::get('/jadwal', [PesertaDashboardController::class, 'schedule'])->name('schedule');
     Route::get('/sertifikat', [PesertaDashboardController::class, 'certificates'])->name('certificates');
     Route::get('/profil', [PesertaDashboardController::class, 'profile'])->name('profile');

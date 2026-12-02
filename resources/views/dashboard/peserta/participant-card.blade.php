@@ -64,6 +64,11 @@
                 <div class="sm:text-right">
                     <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-500 block">Cabang / Bidang Lomba</span>
                     <span class="text-sm font-bold text-blue-700">{{ $registration->branch ?: $registration->competition->category_label }}</span>
+                    @if ($registration->verified_at)
+                        <span class="block text-[11px] text-emerald-700 font-medium mt-0.5">
+                            Diverifikasi: {{ $registration->verified_at->translatedFormat('d M Y, H:i') }}
+                        </span>
+                    @endif
                 </div>
             </div>
 

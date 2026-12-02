@@ -15,6 +15,8 @@ class CompetitionSeeder extends Seeder
      */
     public function run(): void
     {
+        $defaultOrganizerId = User::where('email', 'panitia@delolympic.id')->value('id');
+
         $dmsc = Competition::updateOrCreate(
             ['slug' => 'dmsc-2026'],
             [
@@ -277,6 +279,14 @@ class CompetitionSeeder extends Seeder
                 'maps_query' => 'Institut Teknologi Del, Sitoluama, Laguboti, Toba, Sumatera Utara',
             ]
         );
+
+        if ($defaultOrganizerId !== null) {
+            foreach ([$dmsc, $posi, $deltech] as $seededCompetition) {
+                if ($seededCompetition->user_id === null) {
+                    $seededCompetition->update(['user_id' => $defaultOrganizerId]);
+                }
+            }
+        }
 
         // Pengumuman resmi untuk dashboard peserta
         $announcements = [

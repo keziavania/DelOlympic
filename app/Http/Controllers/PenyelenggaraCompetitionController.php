@@ -9,9 +9,30 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\View\View;
 
 class PenyelenggaraCompetitionController extends Controller
 {
+    /**
+     * Halaman khusus kelola & ajukan lomba milik penyelenggara.
+     */
+    public function index(): View
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        $competitions = $user->competitions()
+            ->with('reviewer')
+            ->withCount([
+                'registrations',
+                'registrations as pending_verifications_count' => fn ($q) => $q->where('status', 'menunggu_verifikasi'),
+                'registrations as verified_registrations_count' => fn ($q) => $q->where('status', 'terverifikasi'),
+            ])
+            ->latest()
+            ->get();
+
+        return view('penyelenggara.competitions.index', compact('user', 'competitions'));
+    }
+
     /**
      * Ajukan lomba baru (status persetujuan awal: menunggu).
      */
