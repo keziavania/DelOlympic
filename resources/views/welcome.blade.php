@@ -99,9 +99,6 @@
                         <a href="#pengumuman" class="text-slate-600 hover:text-slate-900 font-medium px-4 py-1.5 rounded-full hover:bg-slate-50 transition">
                             Pengumuman
                         </a>
-                        <a href="{{ route('certificates.verify') }}" class="text-slate-600 hover:text-slate-900 font-medium px-4 py-1.5 rounded-full hover:bg-slate-50 transition">
-                            Cek Sertifikat
-                        </a>
                     </nav>
 
                     <!-- TOMBOL AKSI: DAFTAR & MASUK ATAU DASHBOARD & LOGOUT -->
@@ -551,7 +548,6 @@
                         <li><a href="javascript:void(0)" onclick="quickSelectCategory('olimpiade')" class="hover:text-blue-400 transition">POSI x Del Collaboration</a></li>
                         <li><a href="javascript:void(0)" onclick="quickSelectCategory('teknologi')" class="hover:text-blue-400 transition">Del Tech (Teknologi & IT)</a></li>
                         <li><a href="#pengumuman" class="hover:text-blue-400 transition">Pengumuman & Timeline</a></li>
-                        <li><a href="{{ route('certificates.verify') }}" class="hover:text-blue-400 transition">Cek Keaslian Sertifikat</a></li>
                     </ul>
                 </div>
 
