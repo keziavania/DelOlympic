@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Support\RememberedAccountManager;
+use GuzzleHttp\Client;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -74,7 +75,13 @@ class GoogleAuthController extends Controller
         }
 
         try {
-            $googleUser = Socialite::driver('google')->user();
+            $driver = Socialite::driver('google');
+
+            if (($caBundle = $this->resolveLocalCaBundle()) !== null && method_exists($driver, 'setHttpClient')) {
+                $driver->setHttpClient(new Client(['verify' => $caBundle]));
+            }
+
+            $googleUser = $driver->user();
         } catch (Throwable $exception) {
             Log::warning('Google OAuth callback gagal.', ['message' => $exception->getMessage()]);
 
@@ -181,5 +188,28 @@ class GoogleAuthController extends Controller
 
         return ! in_array($clientId, $placeholders, true)
             && ! in_array($clientSecret, $placeholders, true);
+    }
+
+    /**
+     * Gunakan bundle sertifikat CA milik Laragon secara otomatis di environment lokal
+     * apabila php.ini belum mengatur curl.cainfo maupun openssl.cafile.
+     */
+    private function resolveLocalCaBundle(): ?string
+    {
+        if (! app()->isLocal()) {
+            return null;
+        }
+
+        if (! empty(ini_get('curl.cainfo')) || ! empty(ini_get('openssl.cafile'))) {
+            return null;
+        }
+
+        foreach (['C:\\laragon\\etc\\ssl\\cacert.pem', 'D:\\laragon\\etc\\ssl\\cacert.pem'] as $candidate) {
+            if (is_file($candidate)) {
+                return $candidate;
+            }
+        }
+
+        return null;
     }
 }
