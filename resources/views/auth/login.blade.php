@@ -430,16 +430,44 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                         </svg>
                     </summary>
-                    <div class="mt-3 pt-3 border-t border-slate-100 space-y-2.5">
-                        <div class="flex items-center justify-between font-mono text-[11px] bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/70">
-                            <span>peserta@delolympic.id</span>
-                            <span class="text-slate-400">password123</span>
+                    <div class="mt-3 pt-3 border-t border-slate-100 space-y-3">
+                        {{-- Akun Uji Coba Peserta --}}
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                    Akun Uji Coba Peserta
+                                </span>
+                                <span class="font-mono text-[11px] text-slate-400">password123</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-mono text-[11px] text-slate-700 truncate">peserta@delolympic.id</span>
+                                <button type="button"
+                                        onclick="fillDemoCredentials('peserta@delolympic.id', 'password123')"
+                                        class="shrink-0 py-1.5 px-3 text-[11px] font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200/60 rounded-lg transition cursor-pointer">
+                                    Isi Otomatis Peserta
+                                </button>
+                            </div>
                         </div>
-                        <button type="button"
-                                onclick="fillDemoCredentials('peserta@delolympic.id', 'password123')"
-                                class="w-full py-2 px-3 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200/60 rounded-xl transition cursor-pointer">
-                            Isi Otomatis Akun Uji Coba
-                        </button>
+
+                        {{-- Akun Uji Coba Penyelenggara --}}
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-purple-700">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
+                                    Akun Uji Coba Penyelenggara
+                                </span>
+                                <span class="font-mono text-[11px] text-slate-400">password123</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-mono text-[11px] text-slate-700 truncate">panitia@delolympic.id</span>
+                                <button type="button"
+                                        onclick="fillDemoCredentials('panitia@delolympic.id', 'password123')"
+                                        class="shrink-0 py-1.5 px-3 text-[11px] font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200/60 rounded-lg transition cursor-pointer">
+                                    Isi Otomatis Penyelenggara
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </details>
 

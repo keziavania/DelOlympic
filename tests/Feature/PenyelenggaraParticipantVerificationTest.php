@@ -240,4 +240,14 @@ class PenyelenggaraParticipantVerificationTest extends TestCase
 
         $this->assertSame(0, $peserta->fresh()->unreadNotifications()->count());
     }
+
+    public function test_login_page_displays_demo_accounts_for_both_peserta_and_penyelenggara(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('Akun Uji Coba Peserta')
+            ->assertSee('peserta@delolympic.id')
+            ->assertSee('Akun Uji Coba Penyelenggara')
+            ->assertSee('panitia@delolympic.id');
+    }
 }

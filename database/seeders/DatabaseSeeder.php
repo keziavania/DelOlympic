@@ -37,15 +37,28 @@ class DatabaseSeeder extends Seeder
         $penyelenggara = User::firstOrCreate(
             ['email' => 'panitia@delolympic.id'],
             [
-                'name'              => 'Panitia POSI IT Del',
-                'email_verified_at' => now(),
-                'password'          => Hash::make('password123'),
-                'role'              => 'penyelenggara',
-                'status_akun'       => 'aktif',
+                'name'                => 'Panitia POSI IT Del',
+                'email_verified_at'   => now(),
+                'password'            => Hash::make('password123'),
+                'role'                => 'penyelenggara',
+                'status_akun'         => 'aktif',
+                'phone'               => '081234567891',
+                'institution_name'    => 'Institut Teknologi Del',
+                'institution_type'    => 'Perguruan Tinggi',
+                'position'            => 'Ketua Panitia Olimpiade',
+                'institution_address' => 'Jl. Sisingamangaraja, Sitoluama, Laguboti, Kab. Toba',
             ]
         );
-        if ($penyelenggara->email_verified_at === null) {
-            $penyelenggara->forceFill(['email_verified_at' => now()])->save();
+        if (empty($penyelenggara->institution_name) || $penyelenggara->email_verified_at === null) {
+            $penyelenggara->forceFill([
+                'email_verified_at'   => $penyelenggara->email_verified_at ?: now(),
+                'status_akun'         => 'aktif',
+                'phone'               => $penyelenggara->phone ?: '081234567891',
+                'institution_name'    => $penyelenggara->institution_name ?: 'Institut Teknologi Del',
+                'institution_type'    => $penyelenggara->institution_type ?: 'Perguruan Tinggi',
+                'position'            => $penyelenggara->position ?: 'Ketua Panitia Olimpiade',
+                'institution_address' => $penyelenggara->institution_address ?: 'Jl. Sisingamangaraja, Sitoluama, Laguboti, Kab. Toba',
+            ])->save();
         }
 
         // ========= AKUN PESERTA =========
