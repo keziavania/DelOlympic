@@ -857,12 +857,6 @@
                     </a>
                 </div>
             @endauth
-
-            <div class="mt-5 text-center">
-                <button onclick="closeRegisterModal()" class="text-xs text-slate-400 hover:text-slate-600 transition font-medium">
-                    Batal / Kembali
-                </button>
-            </div>
         </div>
     </div>
 
