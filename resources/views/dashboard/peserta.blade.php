@@ -196,6 +196,11 @@
                                            class="inline-flex items-center px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold transition">
                                             Perbaiki & Unggah Ulang Berkas
                                         </a>
+                                    @elseif ($notifStatus === 'hasil')
+                                        <a href="{{ route('peserta.certificates') }}"
+                                           class="inline-flex items-center px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold transition">
+                                            Lihat Sertifikat &amp; Hasil
+                                        </a>
                                     @endif
                                 </div>
                             </div>

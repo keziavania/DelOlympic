@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Announcement;
 use App\Models\Competition;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class PenyelenggaraCompetitionController extends Controller
@@ -30,7 +33,14 @@ class PenyelenggaraCompetitionController extends Controller
             ->latest()
             ->get();
 
-        return view('penyelenggara.competitions.index', compact('user', 'competitions'));
+        $announcements = Announcement::with('competition')
+            ->whereHas('competition', fn ($q) => $q->where('user_id', $user->id))
+            ->orderByDesc('is_pinned')
+            ->orderByDesc('published_at')
+            ->latest()
+            ->get();
+
+        return view('penyelenggara.competitions.index', compact('user', 'competitions', 'announcements'));
     }
 
     /**
@@ -54,12 +64,27 @@ class PenyelenggaraCompetitionController extends Controller
             'description' => ['required', 'string', 'min:20'],
             'branches_text' => ['nullable', 'string'],
             'requirements_text' => ['nullable', 'string'],
+            'syllabus_text' => ['nullable', 'string'],
+            'prizes_text' => ['nullable', 'string'],
+            'total_prize_summary' => ['nullable', 'string', 'max:150'],
+            'registration_start' => ['nullable', 'date'],
+            'registration_end' => ['nullable', 'date'],
+            'technical_meeting_date' => ['nullable', 'date'],
+            'event_date' => ['nullable', 'date'],
+            'final_date' => ['nullable', 'date'],
+            'venue_name' => ['nullable', 'string', 'max:255'],
+            'venue_address' => ['nullable', 'string', 'max:500'],
+            'group_link' => ['nullable', 'url', 'max:255'],
+            'contact_person' => ['nullable', 'string', 'max:150'],
+            'exam_link' => ['nullable', 'url', 'max:255'],
             'guidebook_url' => ['nullable', 'url', 'max:255'],
             'juknis' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ]);
 
         $branches = $this->splitLines($validated['branches_text'] ?? '');
         $requirements = $this->splitLines($validated['requirements_text'] ?? '');
+        $syllabus = $this->splitLines($validated['syllabus_text'] ?? '');
+        $prizes = $this->splitLines($validated['prizes_text'] ?? '');
         $juknisPath = $request->hasFile('juknis')
             ? $request->file('juknis')->store('juknis', 'local')
             : null;
@@ -86,9 +111,23 @@ class PenyelenggaraCompetitionController extends Controller
             'registration_fee' => (int) $validated['registration_fee'],
             'fee_unit' => $validated['participation_type'] === 'tim' ? 'Tim' : 'Peserta',
             'quota' => (int) $validated['quota'],
+            'registration_start' => $validated['registration_start'] ?? null,
+            'registration_end' => $validated['registration_end'] ?? null,
+            'technical_meeting_date' => $validated['technical_meeting_date'] ?? null,
+            'event_date' => $validated['event_date'] ?? null,
+            'final_date' => $validated['final_date'] ?? null,
+            'total_prize_summary' => ! empty($validated['total_prize_summary']) ? trim($validated['total_prize_summary']) : null,
             'description' => trim($validated['description']),
             'branches' => $branches,
             'requirements' => $requirements,
+            'syllabus' => $syllabus,
+            'prizes' => $prizes,
+            'timeline' => $this->buildTimeline($validated),
+            'venue_name' => ! empty($validated['venue_name']) ? trim($validated['venue_name']) : null,
+            'venue_address' => ! empty($validated['venue_address']) ? trim($validated['venue_address']) : null,
+            'group_link' => $validated['group_link'] ?? null,
+            'contact_person' => ! empty($validated['contact_person']) ? trim($validated['contact_person']) : null,
+            'exam_link' => $validated['exam_link'] ?? null,
             'guidebook_url' => $validated['guidebook_url'] ?? null,
             'juknis_path' => $juknisPath,
         ]);
@@ -171,6 +210,109 @@ class PenyelenggaraCompetitionController extends Controller
     }
 
     /**
+     * Perbarui jadwal, status pendaftaran, lokasi ujian, dan tautan lomba yang disetujui.
+     */
+    public function updateSchedule(Request $request, Competition $competition): RedirectResponse
+    {
+        abort_unless((int) $competition->user_id === (int) Auth::id(), 403);
+
+        $validated = $request->validate([
+            'status' => ['required', 'in:buka,segera,tutup'],
+            'registration_start' => ['nullable', 'date'],
+            'registration_end' => ['nullable', 'date'],
+            'technical_meeting_date' => ['nullable', 'date'],
+            'event_date' => ['nullable', 'date'],
+            'final_date' => ['nullable', 'date'],
+            'total_prize_summary' => ['nullable', 'string', 'max:150'],
+            'venue_name' => ['nullable', 'string', 'max:255'],
+            'venue_address' => ['nullable', 'string', 'max:500'],
+            'group_link' => ['nullable', 'url', 'max:255'],
+            'contact_person' => ['nullable', 'string', 'max:150'],
+            'exam_link' => ['nullable', 'url', 'max:255'],
+            'syllabus_text' => ['nullable', 'string'],
+            'prizes_text' => ['nullable', 'string'],
+        ]);
+
+        $timeline = $this->buildTimeline($validated);
+
+        $competition->update([
+            'status' => $validated['status'],
+            'registration_start' => $validated['registration_start'] ?? null,
+            'registration_end' => $validated['registration_end'] ?? null,
+            'technical_meeting_date' => $validated['technical_meeting_date'] ?? null,
+            'event_date' => $validated['event_date'] ?? null,
+            'final_date' => $validated['final_date'] ?? null,
+            'total_prize_summary' => ! empty($validated['total_prize_summary']) ? trim($validated['total_prize_summary']) : $competition->total_prize_summary,
+            'venue_name' => ! empty($validated['venue_name']) ? trim($validated['venue_name']) : $competition->venue_name,
+            'venue_address' => ! empty($validated['venue_address']) ? trim($validated['venue_address']) : $competition->venue_address,
+            'group_link' => $validated['group_link'] ?? null,
+            'contact_person' => ! empty($validated['contact_person']) ? trim($validated['contact_person']) : null,
+            'exam_link' => $validated['exam_link'] ?? null,
+            'syllabus' => array_key_exists('syllabus_text', $validated) && trim((string) $validated['syllabus_text']) !== ''
+                ? $this->splitLines((string) $validated['syllabus_text'])
+                : $competition->syllabus,
+            'prizes' => array_key_exists('prizes_text', $validated) && trim((string) $validated['prizes_text']) !== ''
+                ? $this->splitLines((string) $validated['prizes_text'])
+                : $competition->prizes,
+            'timeline' => $timeline !== [] ? $timeline : $competition->timeline,
+        ]);
+
+        return back()->with('success', "Jadwal dan pengaturan lomba \"{$competition->short_title}\" berhasil diperbarui.");
+    }
+
+    /**
+     * Publikasikan pengumuman baru untuk lomba milik penyelenggara.
+     */
+    public function storeAnnouncement(Request $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        $validated = $request->validate([
+            'competition_id' => [
+                'required',
+                Rule::exists('competitions', 'id')->where('user_id', $user->id),
+            ],
+            'title' => ['required', 'string', 'max:255'],
+            'category' => ['required', 'in:info,penting,jadwal,hasil'],
+            'body' => ['required', 'string', 'min:10', 'max:3000'],
+            'is_pinned' => ['nullable', 'boolean'],
+        ], [
+            'competition_id.required' => 'Pilih lomba terkait pengumuman.',
+            'competition_id.exists' => 'Lomba tidak valid atau bukan milik akun penyelenggara Anda.',
+            'title.required' => 'Judul pengumuman wajib diisi.',
+            'body.required' => 'Isi pengumuman wajib diisi.',
+            'body.min' => 'Isi pengumuman minimal 10 karakter.',
+        ]);
+
+        Announcement::create([
+            'competition_id' => (int) $validated['competition_id'],
+            'title' => trim($validated['title']),
+            'category' => $validated['category'],
+            'body' => trim($validated['body']),
+            'is_pinned' => $request->boolean('is_pinned'),
+            'published_at' => now(),
+        ]);
+
+        return back()->with('success', 'Pengumuman lomba berhasil dipublikasikan ke dashboard peserta.');
+    }
+
+    /**
+     * Sematkan atau lepas sematan pengumuman lomba milik penyelenggara.
+     */
+    public function toggleAnnouncementPin(Announcement $announcement): RedirectResponse
+    {
+        $announcement->loadMissing('competition');
+        abort_unless((int) $announcement->competition?->user_id === (int) Auth::id(), 403);
+
+        $announcement->update([
+            'is_pinned' => ! $announcement->is_pinned,
+        ]);
+
+        return back()->with('success', $announcement->is_pinned ? 'Pengumuman disematkan di urutan teratas.' : 'Sematan pengumuman dilepas.');
+    }
+
+    /**
      * Tandai seluruh notifikasi penyelenggara sebagai sudah dibaca.
      */
     public function markNotificationsRead(): RedirectResponse
@@ -180,6 +322,58 @@ class PenyelenggaraCompetitionController extends Controller
         $user->unreadNotifications->markAsRead();
 
         return back()->with('success', 'Semua notifikasi telah ditandai dibaca.');
+    }
+
+    /**
+     * Bangun daftar timeline otomatis dari tanggal-tanggal tahapan yang diisi.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<int, array<string, mixed>>
+     */
+    private function buildTimeline(array $data): array
+    {
+        $timeline = [];
+        $step = 1;
+
+        if (! empty($data['registration_start']) || ! empty($data['registration_end'])) {
+            $start = ! empty($data['registration_start']) ? Carbon::parse($data['registration_start'])->translatedFormat('d M Y') : 'Dibuka';
+            $end = ! empty($data['registration_end']) ? Carbon::parse($data['registration_end'])->translatedFormat('d M Y') : 'Selesai';
+            $timeline[] = [
+                'step' => $step++,
+                'title' => 'Pendaftaran & Verifikasi',
+                'date_label' => "{$start} – {$end}",
+                'description' => 'Registrasi akun, pemilihan cabang lomba, unggah berkas, dan verifikasi pembayaran.',
+            ];
+        }
+
+        if (! empty($data['technical_meeting_date'])) {
+            $timeline[] = [
+                'step' => $step++,
+                'title' => 'Technical Meeting',
+                'date_label' => Carbon::parse($data['technical_meeting_date'])->translatedFormat('d M Y'),
+                'description' => 'Penjelasan tata tertib pelaksanaan ujian dan koordinasi teknis peserta.',
+            ];
+        }
+
+        if (! empty($data['event_date'])) {
+            $timeline[] = [
+                'step' => $step++,
+                'title' => 'Babak Penyisihan',
+                'date_label' => Carbon::parse($data['event_date'])->translatedFormat('d M Y'),
+                'description' => 'Pelaksanaan kompetisi babak penyisihan sesuai jadwal dan lokasi resmi.',
+            ];
+        }
+
+        if (! empty($data['final_date'])) {
+            $timeline[] = [
+                'step' => $step++,
+                'title' => 'Babak Final & Awarding',
+                'date_label' => Carbon::parse($data['final_date'])->translatedFormat('d M Y'),
+                'description' => 'Pelaksanaan babak final dan pengumuman juara resmi.',
+            ];
+        }
+
+        return $timeline;
     }
 
     /**

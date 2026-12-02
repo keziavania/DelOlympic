@@ -291,6 +291,80 @@
                     </form>
                 </div>
             </section>
+
+            {{-- Panel Input Nilai, Juara & Terbit Kode E-Sertifikat --}}
+            <section class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-6 space-y-4">
+                <div class="border-b border-slate-100 pb-3">
+                    <h2 class="text-base font-bold font-display text-slate-900">Nilai, Juara &amp; E-Sertifikat</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Atur nilai akhir, capaian juara, dan kode E-Sertifikat untuk peserta terverifikasi.
+                    </p>
+                </div>
+
+                @if ($registration->isVerified())
+                    <form method="POST" action="{{ route('penyelenggara.participants.result', $registration) }}" class="space-y-3">
+                        @csrf
+                        <div>
+                            <label for="result_status" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                Capaian / Status Hasil <span class="text-red-500">*</span>
+                            </label>
+                            <select id="result_status"
+                                    name="result_status"
+                                    required
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:bg-white focus:border-blue-500">
+                                @foreach ([
+                                    'peserta' => 'Peserta Terverifikasi',
+                                    'finalis' => 'Finalis Nasional',
+                                    'juara_3' => 'Juara 3 (Medali Perunggu)',
+                                    'juara_2' => 'Juara 2 (Medali Perak)',
+                                    'juara_1' => 'Juara 1 (Medali Emas)',
+                                ] as $val => $label)
+                                    <option value="{{ $val }}" {{ old('result_status', $registration->result_status ?? 'peserta') === $val ? 'selected' : '' }}>
+                                        {{ $label }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="score" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                Skor / Nilai Akhir <span class="text-slate-400 font-normal">(Opsional)</span>
+                            </label>
+                            <input id="score"
+                                   name="score"
+                                   type="number"
+                                   step="0.01"
+                                   min="0"
+                                   max="1000"
+                                   value="{{ old('score', $registration->score) }}"
+                                   placeholder="Contoh: 94.50"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:bg-white focus:border-blue-500">
+                        </div>
+
+                        <div>
+                            <label for="certificate_code" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                Kode E-Sertifikat <span class="text-slate-400 font-normal">(Kosongkan untuk otomatis)</span>
+                            </label>
+                            <input id="certificate_code"
+                                   name="certificate_code"
+                                   type="text"
+                                   maxlength="60"
+                                   value="{{ old('certificate_code', $registration->certificate_code) }}"
+                                   placeholder="Otomatis: CERT-..."
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 font-mono text-xs focus:outline-none focus:bg-white focus:border-blue-500">
+                        </div>
+
+                        <button type="submit"
+                                class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition cursor-pointer">
+                            Simpan Hasil &amp; Terbitkan Sertifikat
+                        </button>
+                    </form>
+                @else
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                        Terima &amp; verifikasi berkas peserta terlebih dahulu agar dapat menginput nilai dan menerbitkan E-Sertifikat.
+                    </div>
+                @endif
+            </section>
         </div>
     </div>
 @endsection

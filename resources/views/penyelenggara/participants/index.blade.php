@@ -36,6 +36,10 @@
                         class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition cursor-pointer shrink-0">
                     Cari
                 </button>
+                <a href="{{ route('penyelenggara.participants.export', array_filter(['status' => $statusFilter, 'lomba' => $competitionSlug !== 'semua' ? $competitionSlug : null, 'q' => $search])) }}"
+                   class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition shrink-0">
+                    Export CSV
+                </a>
             </div>
         </form>
     </div>
@@ -123,6 +127,14 @@
                                 @if ($reg->verified_at)
                                     <div class="text-[11px] text-emerald-700 mt-1">
                                         {{ $reg->verified_at->format('d M Y, H:i') }}
+                                    </div>
+                                @endif
+                                @if ($reg->result_status)
+                                    <div class="text-[11px] text-blue-700 font-semibold mt-0.5">
+                                        {{ $reg->resultLabel() }}
+                                        @if ($reg->score !== null)
+                                            ({{ number_format((float) $reg->score, 2) }})
+                                        @endif
                                     </div>
                                 @endif
                             </td>

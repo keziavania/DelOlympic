@@ -21,6 +21,10 @@
                     class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition cursor-pointer">
                 Cari
             </button>
+            <a href="{{ route('admin.organizers.export', array_filter(['status' => $statusFilter, 'q' => $search])) }}"
+               class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition shrink-0">
+                Export CSV
+            </a>
         </form>
     </div>
 

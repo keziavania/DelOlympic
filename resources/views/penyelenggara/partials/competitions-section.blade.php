@@ -56,6 +56,97 @@
                 </div>
             </div>
 
+            @if ($competition->approval_status === 'disetujui')
+                <details class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                    <summary class="text-xs font-semibold text-slate-700 hover:text-blue-700 cursor-pointer">
+                        Atur Jadwal, Lokasi Ujian, Link Grup &amp; CBT
+                    </summary>
+                    <form method="POST"
+                          action="{{ route('penyelenggara.competitions.schedule.update', $competition) }}"
+                          class="mt-3 space-y-3">
+                        @csrf
+                        @method('PUT')
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Status Pendaftaran</label>
+                                <select name="status" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                                    <option value="buka" {{ $competition->status === 'buka' ? 'selected' : '' }}>Pendaftaran Dibuka</option>
+                                    <option value="segera" {{ $competition->status === 'segera' ? 'selected' : '' }}>Segera Dibuka</option>
+                                    <option value="tutup" {{ $competition->status === 'tutup' ? 'selected' : '' }}>Ditutup</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mulai Pendaftaran</label>
+                                <input type="date" name="registration_start" value="{{ $competition->registration_start?->format('Y-m-d') }}"
+                                       class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Batas Pendaftaran</label>
+                                <input type="date" name="registration_end" value="{{ $competition->registration_end?->format('Y-m-d') }}"
+                                       class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Technical Meeting</label>
+                                <input type="date" name="technical_meeting_date" value="{{ $competition->technical_meeting_date?->format('Y-m-d') }}"
+                                       class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tanggal Penyisihan</label>
+                                <input type="date" name="event_date" value="{{ $competition->event_date?->format('Y-m-d') }}"
+                                       class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tanggal Final</label>
+                                <input type="date" name="final_date" value="{{ $competition->final_date?->format('Y-m-d') }}"
+                                       class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Lokasi / Gedung Ujian</label>
+                                <input type="text" name="venue_name" value="{{ $competition->venue_name }}" placeholder="Contoh: Auditorium GD 5 Kampus IT Del"
+                                       class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ringkasan Total Hadiah</label>
+                                <input type="text" name="total_prize_summary" value="{{ $competition->total_prize_summary }}" placeholder="Contoh: Rp 25.000.000 + Beasiswa"
+                                       class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Link Grup Koordinasi (WA / Telegram)</label>
+                                <input type="url" name="group_link" value="{{ $competition->group_link }}" placeholder="https://chat.whatsapp.com/..."
+                                       class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Link Ujian CBT / Pengumpulan Karya</label>
+                                <input type="url" name="exam_link" value="{{ $competition->exam_link }}" placeholder="https://cbt.delolympic.id/..."
+                                       class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Alamat Lengkap Lokasi</label>
+                                <input type="text" name="venue_address" value="{{ $competition->venue_address }}" placeholder="Jl. Sisingamangaraja, Sitoluama, Laguboti"
+                                       class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Narahubung (Contact Person)</label>
+                                <input type="text" name="contact_person" value="{{ $competition->contact_person }}" placeholder="Panitia — +62 812-xxxx-xxxx"
+                                       class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                                class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+                            Simpan Jadwal &amp; Pengaturan Lomba
+                        </button>
+                    </form>
+                </details>
+            @endif
+
             @if ($competition->approval_status === 'ditolak')
                 <div class="bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-900">
                     <p class="font-bold">Catatan Revisi Admin:</p>
@@ -171,6 +262,52 @@
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Persyaratan (1 per baris)</label>
                 <textarea name="requirements_text" rows="2" placeholder="Siswa aktif&#10;Kartu pelajar"
                           class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">{{ old('requirements_text') }}</textarea>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Silabus / Kisi-Kisi Materi (1 per baris, Opsional)</label>
+                <textarea name="syllabus_text" rows="2" placeholder="Aljabar & Kombinatorika&#10;Fisika Mekanika"
+                          class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">{{ old('syllabus_text') }}</textarea>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Daftar Hadiah &amp; Penghargaan (1 per baris, Opsional)</label>
+                <textarea name="prizes_text" rows="2" placeholder="Juara 1: Trophy + Rp 5.000.000&#10;E-Sertifikat Nasional"
+                          class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">{{ old('prizes_text') }}</textarea>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Mulai Pendaftaran</label>
+                <input type="date" name="registration_start" value="{{ old('registration_start') }}"
+                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Batas Pendaftaran</label>
+                <input type="date" name="registration_end" value="{{ old('registration_end') }}"
+                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Pelaksanaan</label>
+                <input type="date" name="event_date" value="{{ old('event_date') }}"
+                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Ringkasan Total Hadiah</label>
+                <input type="text" name="total_prize_summary" value="{{ old('total_prize_summary') }}" placeholder="Contoh: Rp 15.000.000 + Medali"
+                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Lokasi / Gedung Ujian</label>
+                <input type="text" name="venue_name" value="{{ old('venue_name') }}" placeholder="Kampus IT Del, Sitoluama"
+                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Narahubung (Contact Person)</label>
+                <input type="text" name="contact_person" value="{{ old('contact_person') }}" placeholder="Panitia — +62 812-xxxx-xxxx"
+                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">
             </div>
         </div>
 

@@ -77,6 +77,13 @@
                 'badge' => null,
                 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>',
             ],
+            [
+                'label' => 'Profil & Keamanan',
+                'route' => 'penyelenggara.profile',
+                'active' => request()->routeIs('penyelenggara.profile*'),
+                'badge' => null,
+                'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>',
+            ],
         ];
     @endphp
 
@@ -172,7 +179,8 @@
                     </div>
 
                     <div class="flex items-center gap-3 flex-shrink-0">
-                        <div class="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full border border-slate-200/80 bg-slate-50/50">
+                        <a href="{{ route('penyelenggara.profile') }}"
+                           class="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full border border-slate-200/80 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/40 transition">
                             <div class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-600 to-blue-600 text-white font-display font-bold text-xs flex items-center justify-center shadow-xs">
                                 {{ $initials ?: 'P' }}
                             </div>
@@ -180,7 +188,7 @@
                                 <div class="text-xs font-semibold text-slate-900 truncate max-w-[160px]">{{ $authUser->name }}</div>
                                 <div class="text-[11px] text-slate-500 truncate max-w-[160px]">{{ $authUser->institution_name ?: 'Penyelenggara' }}</div>
                             </div>
-                        </div>
+                        </a>
                     </div>
                 </div>
             </header>

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminOrganizerController extends Controller
 {
@@ -19,6 +20,81 @@ class AdminOrganizerController extends Controller
      * Daftar akun penyelenggara dengan filter status (menunggu, disetujui/aktif, ditolak).
      */
     public function index(Request $request): View
+    {
+        ['statusFilter' => $statusFilter, 'search' => $search, 'query' => $query] = $this->buildOrganizerQuery($request);
+
+        $organizers = $query->paginate(12)->withQueryString();
+
+        $counts = [
+            'semua' => User::where('role', 'penyelenggara')->count(),
+            'menunggu' => User::where('role', 'penyelenggara')->where('status_akun', 'menunggu')->count(),
+            'disetujui' => User::where('role', 'penyelenggara')->where('status_akun', 'aktif')->count(),
+            'ditolak' => User::where('role', 'penyelenggara')->where('status_akun', 'ditolak')->count(),
+        ];
+
+        return view('admin.organizers.index', [
+            'user' => Auth::user(),
+            'organizers' => $organizers,
+            'statusFilter' => $statusFilter,
+            'search' => $search,
+            'counts' => $counts,
+        ]);
+    }
+
+    /**
+     * Ekspor daftar akun penyelenggara terfilter ke CSV.
+     */
+    public function export(Request $request): StreamedResponse
+    {
+        ['query' => $query] = $this->buildOrganizerQuery($request);
+        $organizers = $query->get();
+        $filename = 'data-penyelenggara-delolympic-'.now()->format('Y-m-d').'.csv';
+
+        return response()->streamDownload(function () use ($organizers): void {
+            $handle = fopen('php://output', 'w');
+            if ($handle === false) {
+                return;
+            }
+
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, [
+                'Nama Penanggung Jawab',
+                'Jabatan',
+                'Email',
+                'No. Telepon',
+                'Nama Institusi',
+                'Jenis Lembaga',
+                'Alamat Institusi',
+                'Website',
+                'Status Akun',
+                'Tanggal Daftar',
+            ]);
+
+            foreach ($organizers as $org) {
+                fputcsv($handle, [
+                    $org->name,
+                    $org->position ?? '',
+                    $org->email,
+                    $org->phone ?? $org->institution_phone ?? '',
+                    $org->institution_name ?? '',
+                    $org->institution_type ?? '',
+                    $org->institution_address ?? '',
+                    $org->institution_website ?? '',
+                    $org->status_akun,
+                    $org->created_at?->format('Y-m-d H:i') ?? '',
+                ]);
+            }
+
+            fclose($handle);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function buildOrganizerQuery(Request $request): array
     {
         $statusFilter = (string) $request->query('status', 'semua');
         $search = trim((string) $request->query('q', ''));
@@ -44,22 +120,7 @@ class AdminOrganizerController extends Controller
             });
         }
 
-        $organizers = $query->paginate(12)->withQueryString();
-
-        $counts = [
-            'semua' => User::where('role', 'penyelenggara')->count(),
-            'menunggu' => User::where('role', 'penyelenggara')->where('status_akun', 'menunggu')->count(),
-            'disetujui' => User::where('role', 'penyelenggara')->where('status_akun', 'aktif')->count(),
-            'ditolak' => User::where('role', 'penyelenggara')->where('status_akun', 'ditolak')->count(),
-        ];
-
-        return view('admin.organizers.index', [
-            'user' => Auth::user(),
-            'organizers' => $organizers,
-            'statusFilter' => $statusFilter,
-            'search' => $search,
-            'counts' => $counts,
-        ]);
+        return compact('statusFilter', 'search', 'query');
     }
 
     /**

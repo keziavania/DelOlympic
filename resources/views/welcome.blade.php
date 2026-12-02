@@ -99,6 +99,9 @@
                         <a href="#pengumuman" class="text-slate-600 hover:text-slate-900 font-medium px-4 py-1.5 rounded-full hover:bg-slate-50 transition">
                             Pengumuman
                         </a>
+                        <a href="{{ route('certificates.verify') }}" class="text-slate-600 hover:text-slate-900 font-medium px-4 py-1.5 rounded-full hover:bg-slate-50 transition">
+                            Cek Sertifikat
+                        </a>
                     </nav>
 
                     <!-- TOMBOL AKSI: DAFTAR & MASUK ATAU DASHBOARD & LOGOUT -->
@@ -240,9 +243,9 @@
                                     onchange="applyFilters()"
                                 >
                                     <option value="all">Semua Kategori</option>
-                                    <option value="sains">Matematika & Sains</option>
-                                    <option value="olimpiade">Olimpiade Nasional Terpadu</option>
-                                    <option value="teknologi">Teknologi & IT</option>
+                                    @foreach ($categories ?? [] as $catKey => $catLabel)
+                                        <option value="{{ $catKey }}">{{ $catLabel }}</option>
+                                    @endforeach
                                 </select>
                                 <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400">
                                     <svg class="w-4 h-4 fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
@@ -287,7 +290,7 @@
                         <div class="flex items-center space-x-2">
                             <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
                             <span id="competition-count-info" class="font-medium text-slate-700">
-                                Menampilkan <strong class="text-blue-700" id="current-count">3</strong> dari 3 kompetisi yang tersedia
+                                Menampilkan <strong class="text-blue-700" id="current-count">{{ ($competitions ?? collect())->count() }}</strong> dari {{ ($competitions ?? collect())->count() }} kompetisi yang tersedia
                             </span>
                         </div>
                         <div class="mt-2 sm:mt-0 text-slate-400 text-xs">
@@ -308,351 +311,164 @@
                     </button>
                 </div>
 
-                <!-- GRID 3 KARTU KOMPETISI: DMSC, POSI, DEL TECH (DENGAN GAMBAR TEMATIK & PESERTA PELAJAR) -->
+                <!-- GRID KARTU KOMPETISI DINAMIS DARI DATABASE -->
                 <div id="cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+                    @forelse ($competitions ?? [] as $competition)
+                        @php
+                            $accent = match ($competition->accent_color) {
+                                'sky' => [
+                                    'overlay' => 'from-indigo-950/85 via-indigo-900/35',
+                                    'icon' => 'text-sky-700',
+                                    'subtitle' => 'text-sky-200',
+                                    'meta_icon' => 'text-sky-500',
+                                    'fee_badge' => 'text-sky-700 bg-sky-50',
+                                    'detail_btn' => 'hover:border-sky-400 hover:bg-sky-50 hover:text-sky-700',
+                                ],
+                                'teal' => [
+                                    'overlay' => 'from-teal-950/85 via-teal-900/35',
+                                    'icon' => 'text-teal-800',
+                                    'subtitle' => 'text-teal-200',
+                                    'meta_icon' => 'text-teal-600',
+                                    'fee_badge' => 'text-teal-700 bg-teal-50',
+                                    'detail_btn' => 'hover:border-teal-400 hover:bg-teal-50 hover:text-teal-700',
+                                ],
+                                default => [
+                                    'overlay' => 'from-blue-950/85 via-blue-900/35',
+                                    'icon' => 'text-blue-700',
+                                    'subtitle' => 'text-blue-200',
+                                    'meta_icon' => 'text-del-500',
+                                    'fee_badge' => 'text-blue-700 bg-blue-50',
+                                    'detail_btn' => 'hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700',
+                                ],
+                            };
+                            $statusBadgeBg = match ($competition->status) {
+                                'buka' => 'bg-emerald-500/95',
+                                'segera' => 'bg-amber-500/95',
+                                default => 'bg-slate-600/95',
+                            };
+                            $searchTokens = strtolower(implode(' ', array_filter([
+                                $competition->short_title,
+                                $competition->title,
+                                $competition->organizer,
+                                $competition->category_label,
+                                $competition->education_label,
+                                implode(' ', $competition->branches ?? []),
+                            ])));
+                            $themeImg = $competition->theme_image ?: 'images/dmsc-theme.svg';
+                        @endphp
 
-                    <!-- KARTU 1: DMSC (Tema: Matematika & Sains) -->
-                    <article 
-                        class="competition-card bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden group hover:-translate-y-1"
-                        data-id="dmsc"
-                        data-title="dmsc del mathematics and science competition matematika sains fisika sma smk pelajar"
-                        data-category="sains"
-                        data-status="buka"
-                    >
-                        <div>
-                            <!-- Card Header dengan Gambar Tematik Matematika & Sains -->
-                            <div class="relative h-48 sm:h-52 bg-slate-900 overflow-hidden">
-                                <!-- Thematic Vector Graphic (Matematika, Rumus & Atom Sains - Tanpa Orang) -->
-                                <img 
-                                    src="{{ asset('images/dmsc-theme.svg') }}" 
-                                    alt="DMSC - Matematika & Sains" 
-                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                                >
-                                <!-- Gradient Tint Overlay untuk kontras maksimal -->
-                                <div class="absolute inset-0 bg-gradient-to-t from-blue-950/85 via-blue-900/35 to-transparent"></div>
+                        <article
+                            class="competition-card bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden group hover:-translate-y-1"
+                            data-id="{{ $competition->slug }}"
+                            data-title="{{ $searchTokens }}"
+                            data-category="{{ $competition->category }}"
+                            data-status="{{ $competition->status }}"
+                        >
+                            <div>
+                                <div class="relative h-48 sm:h-52 bg-slate-900 overflow-hidden">
+                                    <img
+                                        src="{{ asset($themeImg) }}"
+                                        alt="{{ $competition->short_title }}"
+                                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                                    >
+                                    <div class="absolute inset-0 bg-gradient-to-t {{ $accent['overlay'] }} to-transparent"></div>
 
-                                <!-- Konten Header di atas gambar tematik -->
-                                <div class="absolute inset-0 p-5 flex flex-col justify-between z-10">
-                                    <!-- Badges Atas -->
-                                    <div class="flex items-center justify-between">
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/95 text-white shadow-xs backdrop-blur-xs">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-white mr-1.5 animate-pulse"></span>
-                                            Pendaftaran Dibuka
-                                        </span>
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-white/20 text-white border border-white/30 backdrop-blur-xs">
-                                            Matematika & Sains
-                                        </span>
-                                    </div>
-
-                                    <!-- Identitas Kompetisi -->
-                                    <div class="flex items-center space-x-3">
-                                        <div class="w-12 h-12 rounded-xl bg-white/95 backdrop-blur-xs text-blue-700 flex items-center justify-center font-bold text-xl shadow-md font-display">
-                                            &Sigma;
+                                    <div class="absolute inset-0 p-5 flex flex-col justify-between z-10">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold {{ $statusBadgeBg }} text-white shadow-xs backdrop-blur-xs">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-white mr-1.5 {{ $competition->status === 'buka' ? 'animate-pulse' : '' }}"></span>
+                                                {{ $competition->statusLabel() }}
+                                            </span>
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-white/20 text-white border border-white/30 backdrop-blur-xs truncate max-w-[160px]">
+                                                {{ $competition->category_label }}
+                                            </span>
                                         </div>
-                                        <div class="text-white">
-                                            <div class="text-[11px] uppercase font-semibold tracking-wider text-blue-200">Olimpiade Tahunan</div>
-                                            <div class="text-2xl font-extrabold font-display leading-tight drop-shadow-sm">DMSC 2026</div>
+
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-12 h-12 rounded-xl bg-white/95 backdrop-blur-xs {{ $accent['icon'] }} flex items-center justify-center font-bold text-lg shadow-md font-display shrink-0">
+                                                {{ $competition->icon_symbol ?: '★' }}
+                                            </div>
+                                            <div class="text-white min-w-0">
+                                                <div class="text-[11px] uppercase font-semibold tracking-wider {{ $accent['subtitle'] }} truncate">
+                                                    {{ $competition->subtitle ?: 'Kompetisi Resmi' }}
+                                                </div>
+                                                <div class="text-2xl font-extrabold font-display leading-tight drop-shadow-sm truncate">
+                                                    {{ $competition->short_title }}
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <!-- Card Body Content -->
-                            <div class="p-6">
-                                <h3 class="text-lg font-bold font-display text-slate-900 group-hover:text-blue-600 transition">
-                                    Del Mathematics and Science Competition (DMSC)
-                                </h3>
-                                <p class="text-xs font-medium text-slate-400 mt-0.5 mb-3">
-                                    Diselenggarakan oleh Institut Teknologi Del
-                                </p>
-                                <p class="text-sm text-slate-600 line-clamp-2 leading-relaxed mb-5">
-                                    Kompetisi bergengsi tahunan yang menguji ketajaman logika matematika dan pemahaman sains mendalam bagi siswa/i tingkat menengah atas di seluruh nusantara.
-                                </p>
+                                <div class="p-6">
+                                    <h3 class="text-lg font-bold font-display text-slate-900 group-hover:text-blue-600 transition">
+                                        {{ $competition->title }}
+                                    </h3>
+                                    <p class="text-xs font-medium text-slate-400 mt-0.5 mb-3">
+                                        {{ $competition->organizer }}
+                                    </p>
+                                    <p class="text-sm text-slate-600 line-clamp-2 leading-relaxed mb-5">
+                                        {{ $competition->description }}
+                                    </p>
 
-                                <!-- Metadata List: Label Peserta (Khusus Pelajar) -->
-                                <div class="space-y-2.5 pt-2 border-t border-slate-100 text-xs text-slate-600">
-                                    <div class="flex items-center justify-between">
-                                        <span class="flex items-center text-slate-500">
-                                            <svg class="w-4 h-4 mr-2 text-del-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                                            Peserta
-                                        </span>
-                                        <span class="font-semibold text-slate-800">SD, SMP, SMA / SMK Sederajat</span>
-                                    </div>
-
-                                    <div class="flex items-center justify-between">
-                                        <span class="flex items-center text-slate-500">
-                                            <svg class="w-4 h-4 mr-2 text-del-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                            Batas Pendaftaran
-                                        </span>
-                                        <span class="font-semibold text-slate-800">15 Desember 2026</span>
-                                    </div>
-
-                                    <div class="flex items-center justify-between">
-                                        <span class="flex items-center text-slate-500">
-                                            <svg class="w-4 h-4 mr-2 text-del-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                            Biaya Registrasi
-                                        </span>
-                                        <span class="font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">Rp 75.000 / Peserta</span>
-                                    </div>
-
-                                    <div class="flex items-center justify-between">
-                                        <span class="flex items-center text-slate-500">
-                                            <svg class="w-4 h-4 mr-2 text-del-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
-                                            Total Apresiasi
-                                        </span>
-                                        <span class="font-semibold text-emerald-600">Rp 25.000.000 + Beasiswa</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Card Footer Action Buttons -->
-                        <div class="p-6 pt-0 bg-white">
-                            <div class="grid grid-cols-2 gap-3 pt-4 border-t border-slate-100">
-                                <button 
-                                    onclick="openDetailModal('dmsc')" 
-                                    class="w-full text-center py-2.5 px-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50 text-slate-700 hover:text-blue-700 text-xs font-semibold transition"
-                                >
-                                    Detail Lomba
-                                </button>
-                                <button 
-                                    onclick="openRegisterModal('DMSC 2026 - Del Mathematics and Science Competition')" 
-                                    class="w-full text-center py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs hover:shadow-md transition"
-                                >
-                                    Daftar Sekarang
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-
-                    <!-- KARTU 2: POSI (Tema: Olimpiade Sains Nasional - Pelajar SMP & SMA) -->
-                    <article 
-                        class="competition-card bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden group hover:-translate-y-1"
-                        data-id="posi"
-                        data-title="posi pusat olimpiade indonesia sains nasional smp sma pelajar"
-                        data-category="olimpiade"
-                        data-status="buka"
-                    >
-                        <div>
-                            <!-- Card Header dengan Gambar Tematik Olimpiade Sains & Medali Emas -->
-                            <div class="relative h-48 sm:h-52 bg-slate-900 overflow-hidden">
-                                <!-- Thematic Vector Graphic (Medali Emas Olimpiade, Daun Zaitun, Tabung Reaksi - Tanpa Orang / Tanpa Bunga) -->
-                                <img 
-                                    src="{{ asset('images/posi-theme.svg') }}" 
-                                    alt="POSI - Olimpiade Sains Nasional" 
-                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                                >
-                                <!-- Gradient Tint Overlay untuk kontras maksimal -->
-                                <div class="absolute inset-0 bg-gradient-to-t from-indigo-950/85 via-indigo-900/35 to-transparent"></div>
-
-                                <!-- Konten Header di atas gambar tematik -->
-                                <div class="absolute inset-0 p-5 flex flex-col justify-between z-10">
-                                    <!-- Badges Atas -->
-                                    <div class="flex items-center justify-between">
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/95 text-white shadow-xs backdrop-blur-xs">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-white mr-1.5 animate-pulse"></span>
-                                            Pendaftaran Dibuka
-                                        </span>
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-white/20 text-white border border-white/30 backdrop-blur-xs">
-                                            Olimpiade Nasional
-                                        </span>
-                                    </div>
-
-                                    <!-- Identitas Kompetisi -->
-                                    <div class="flex items-center space-x-3">
-                                        <div class="w-12 h-12 rounded-xl bg-white/95 backdrop-blur-xs text-sky-700 flex items-center justify-center font-bold text-lg shadow-md font-display">
-                                            POSI
+                                    <div class="space-y-2.5 pt-2 border-t border-slate-100 text-xs text-slate-600">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="flex items-center text-slate-500 shrink-0">
+                                                <svg class="w-4 h-4 mr-2 {{ $accent['meta_icon'] }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                                                Peserta
+                                            </span>
+                                            <span class="font-semibold text-slate-800 text-right">{{ $competition->education_label }}</span>
                                         </div>
-                                        <div class="text-white">
-                                            <div class="text-[11px] uppercase font-semibold tracking-wider text-sky-200">Kolaborasi Resmi</div>
-                                            <div class="text-2xl font-extrabold font-display leading-tight drop-shadow-sm">POSI x Del</div>
+
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="flex items-center text-slate-500 shrink-0">
+                                                <svg class="w-4 h-4 mr-2 {{ $accent['meta_icon'] }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                                Batas Pendaftaran
+                                            </span>
+                                            <span class="font-semibold text-slate-800">{{ $competition->registration_end?->translatedFormat('d F Y') ?? 'Akan diumumkan' }}</span>
+                                        </div>
+
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="flex items-center text-slate-500 shrink-0">
+                                                <svg class="w-4 h-4 mr-2 {{ $accent['meta_icon'] }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                                Biaya Registrasi
+                                            </span>
+                                            <span class="font-bold {{ $accent['fee_badge'] }} px-2 py-0.5 rounded">{{ $competition->formattedFee() }}</span>
+                                        </div>
+
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="flex items-center text-slate-500 shrink-0">
+                                                <svg class="w-4 h-4 mr-2 {{ $accent['meta_icon'] }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                                                Total Apresiasi
+                                            </span>
+                                            <span class="font-semibold text-emerald-600 text-right">{{ $competition->total_prize_summary ?: 'E-Sertifikat & Piagam Resmi' }}</span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- Card Body Content -->
-                            <div class="p-6">
-                                <h3 class="text-lg font-bold font-display text-slate-900 group-hover:text-blue-600 transition">
-                                    Pusat Olimpiade Indonesia (POSI)
-                                </h3>
-                                <p class="text-xs font-medium text-slate-400 mt-0.5 mb-3">
-                                    Kemitraan Strategis POSI bersama Del Olympic
-                                </p>
-                                <p class="text-sm text-slate-600 line-clamp-2 leading-relaxed mb-5">
-                                    Ajang seleksi dan asah kompetensi sains berskala nasional yang dirancang sesuai standar silabus olimpiade nasional khusus pelajar SMP dan SMA.
-                                </p>
-
-                                <!-- Metadata List: Label Peserta (Khusus Pelajar SMP & SMA) -->
-                                <div class="space-y-2.5 pt-2 border-t border-slate-100 text-xs text-slate-600">
-                                    <div class="flex items-center justify-between">
-                                        <span class="flex items-center text-slate-500">
-                                            <svg class="w-4 h-4 mr-2 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                                            Peserta
-                                        </span>
-                                        <span class="font-semibold text-slate-800">SMP & SMA Sederajat</span>
-                                    </div>
-
-                                    <div class="flex items-center justify-between">
-                                        <span class="flex items-center text-slate-500">
-                                            <svg class="w-4 h-4 mr-2 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                            Batas Pendaftaran
-                                        </span>
-                                        <span class="font-semibold text-slate-800">28 Desember 2026</span>
-                                    </div>
-
-                                    <div class="flex items-center justify-between">
-                                        <span class="flex items-center text-slate-500">
-                                            <svg class="w-4 h-4 mr-2 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                            Biaya Registrasi
-                                        </span>
-                                        <span class="font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded">Rp 50.000 / Peserta</span>
-                                    </div>
-
-                                    <div class="flex items-center justify-between">
-                                        <span class="flex items-center text-slate-500">
-                                            <svg class="w-4 h-4 mr-2 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
-                                            Total Apresiasi
-                                        </span>
-                                        <span class="font-semibold text-emerald-600">Medali Fisik + Piagam Resmi</span>
-                                    </div>
+                            <div class="p-6 pt-0 bg-white">
+                                <div class="grid grid-cols-2 gap-3 pt-4 border-t border-slate-100">
+                                    <button
+                                        onclick="openDetailModal(@js($competition->slug))"
+                                        class="w-full text-center py-2.5 px-3 rounded-xl border border-slate-200 {{ $accent['detail_btn'] }} text-slate-700 text-xs font-semibold transition cursor-pointer"
+                                    >
+                                        Detail Lomba
+                                    </button>
+                                    <button
+                                        onclick="openRegisterModal(@js($competition->short_title.' - '.$competition->title))"
+                                        class="w-full text-center py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs hover:shadow-md transition cursor-pointer"
+                                    >
+                                        Daftar Sekarang
+                                    </button>
                                 </div>
                             </div>
+                        </article>
+                    @empty
+                        <div class="col-span-full bg-white border border-slate-200 rounded-2xl p-10 text-center text-sm text-slate-500">
+                            Belum ada kompetisi yang dipublikasikan saat ini. Silakan periksa kembali nanti.
                         </div>
-
-                        <!-- Card Footer Action Buttons -->
-                        <div class="p-6 pt-0 bg-white">
-                            <div class="grid grid-cols-2 gap-3 pt-4 border-t border-slate-100">
-                                <button 
-                                    onclick="openDetailModal('posi')" 
-                                    class="w-full text-center py-2.5 px-3 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50 text-slate-700 hover:text-sky-700 text-xs font-semibold transition"
-                                >
-                                    Detail Lomba
-                                </button>
-                                <button 
-                                    onclick="openRegisterModal('POSI - Pusat Olimpiade Indonesia')" 
-                                    class="w-full text-center py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs hover:shadow-md transition"
-                                >
-                                    Daftar Sekarang
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-
-                    <!-- KARTU 3: DEL TECH (Tema: Teknologi, Pemrograman & IT) -->
-                    <article 
-                        class="competition-card bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden group hover:-translate-y-1"
-                        data-id="deltech"
-                        data-title="del tech del technology competition informatika pemrograman coding ui ux web teknologi inovasi pelajar"
-                        data-category="teknologi"
-                        data-status="buka"
-                    >
-                        <div>
-                            <!-- Card Header dengan Gambar Tematik Teknologi & Software Coding -->
-                            <div class="relative h-48 sm:h-52 bg-slate-900 overflow-hidden">
-                                <!-- Thematic Vector Graphic (Code Editor Terminal, Circuit Traces & Binary - Tanpa Orang) -->
-                                <img 
-                                    src="{{ asset('images/deltech-theme.svg') }}" 
-                                    alt="Del Tech - Teknologi & IT" 
-                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                                >
-                                <!-- Gradient Tint Overlay untuk kontras maksimal -->
-                                <div class="absolute inset-0 bg-gradient-to-t from-teal-950/85 via-teal-900/35 to-transparent"></div>
-
-                                <!-- Konten Header di atas gambar tematik -->
-                                <div class="absolute inset-0 p-5 flex flex-col justify-between z-10">
-                                    <!-- Badges Atas -->
-                                    <div class="flex items-center justify-between">
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/95 text-white shadow-xs backdrop-blur-xs">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-white mr-1.5 animate-pulse"></span>
-                                            Pendaftaran Dibuka
-                                        </span>
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-white/20 text-white border border-white/30 backdrop-blur-xs">
-                                            Teknologi & IT
-                                        </span>
-                                    </div>
-
-                                    <!-- Identitas Kompetisi -->
-                                    <div class="flex items-center space-x-3">
-                                        <div class="w-12 h-12 rounded-xl bg-white/95 backdrop-blur-xs text-teal-800 flex items-center justify-center font-bold text-lg shadow-md font-display">
-                                            &lt;/&gt;
-                                        </div>
-                                        <div class="text-white">
-                                            <div class="text-[11px] uppercase font-semibold tracking-wider text-teal-200">Inovasi Digital</div>
-                                            <div class="text-2xl font-extrabold font-display leading-tight drop-shadow-sm">Del Tech 2026</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Card Body Content -->
-                            <div class="p-6">
-                                <h3 class="text-lg font-bold font-display text-slate-900 group-hover:text-blue-600 transition">
-                                    Del Technology Competition (Del Tech)
-                                </h3>
-                                <p class="text-xs font-medium text-slate-400 mt-0.5 mb-3">
-                                    Fakultas Informatika & Teknik Elektro IT Del
-                                </p>
-                                <p class="text-sm text-slate-600 line-clamp-2 leading-relaxed mb-5">
-                                    Kompetisi teknologi masa depan mencakup Competitive Programming, Web & UI/UX Design, serta Inovasi Solusi AI untuk menyelesaikan isu nyata.
-                                </p>
-
-                                <!-- Metadata List: Label Peserta (SMA/SMK & Mahasiswa) -->
-                                <div class="space-y-2.5 pt-2 border-t border-slate-100 text-xs text-slate-600">
-                                    <div class="flex items-center justify-between">
-                                        <span class="flex items-center text-slate-500">
-                                            <svg class="w-4 h-4 mr-2 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                                            Peserta
-                                        </span>
-                                        <span class="font-semibold text-slate-800">SMA/SMK & Mahasiswa (Tim)</span>
-                                    </div>
-
-                                    <div class="flex items-center justify-between">
-                                        <span class="flex items-center text-slate-500">
-                                            <svg class="w-4 h-4 mr-2 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                            Batas Pendaftaran
-                                        </span>
-                                        <span class="font-semibold text-slate-800">20 Desember 2026</span>
-                                    </div>
-
-                                    <div class="flex items-center justify-between">
-                                        <span class="flex items-center text-slate-500">
-                                            <svg class="w-4 h-4 mr-2 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                            Biaya Registrasi
-                                        </span>
-                                        <span class="font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded">Rp 100.000 / Tim</span>
-                                    </div>
-
-                                    <div class="flex items-center justify-between">
-                                        <span class="flex items-center text-slate-500">
-                                            <svg class="w-4 h-4 mr-2 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
-                                            Total Apresiasi
-                                        </span>
-                                        <span class="font-semibold text-emerald-600">Rp 35.000.000 + Trophy</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Card Footer Action Buttons -->
-                        <div class="p-6 pt-0 bg-white">
-                            <div class="grid grid-cols-2 gap-3 pt-4 border-t border-slate-100">
-                                <button 
-                                    onclick="openDetailModal('deltech')" 
-                                    class="w-full text-center py-2.5 px-3 rounded-xl border border-slate-200 hover:border-teal-400 hover:bg-teal-50 text-slate-700 hover:text-teal-700 text-xs font-semibold transition"
-                                >
-                                    Detail Lomba
-                                </button>
-                                <button 
-                                    onclick="openRegisterModal('Del Tech 2026 - Del Technology Competition')" 
-                                    class="w-full text-center py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs hover:shadow-md transition"
-                                >
-                                    Daftar Sekarang
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-
+                    @endforelse
                 </div>
             </div>
         </section>
@@ -667,23 +483,43 @@
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200/80 hover:border-blue-300 transition">
-                        <div class="text-xs font-semibold text-blue-700 bg-blue-100/60 inline-block px-2.5 py-1 rounded-md mb-3">10 Okt - 28 Des 2026</div>
-                        <h4 class="font-bold text-slate-900 mb-2">Masa Pendaftaran & Verifikasi Berkas</h4>
-                        <p class="text-xs text-slate-500 leading-relaxed">Pengisian biodata peserta, pengunggahan surat rekomendasi sekolah, dan konfirmasi pembayaran administrasi.</p>
-                    </div>
-
-                    <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200/80 hover:border-blue-300 transition">
-                        <div class="text-xs font-semibold text-emerald-700 bg-emerald-100/60 inline-block px-2.5 py-1 rounded-md mb-3">20 Des 2026 & 10 Jan 2027</div>
-                        <h4 class="font-bold text-slate-900 mb-2">Pelaksanaan Babak Penyisihan & Final</h4>
-                        <p class="text-xs text-slate-500 leading-relaxed">Ujian kompetisi berbasis CBT (Computer Based Test) secara daring dan hybrid terpusat di Kampus IT Del.</p>
-                    </div>
-
-                    <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200/80 hover:border-blue-300 transition">
-                        <div class="text-xs font-semibold text-amber-700 bg-amber-100/60 inline-block px-2.5 py-1 rounded-md mb-3">15 Januari 2027</div>
-                        <h4 class="font-bold text-slate-900 mb-2">Awarding & Pengumuman Juara</h4>
-                        <p class="text-xs text-slate-500 leading-relaxed">Penganugerahan piala, medali, penyerahan hadiah uang pembinaan, serta publikasi hasil resmi pemenang olimpiade.</p>
-                    </div>
+                    @forelse ($announcements ?? [] as $announcement)
+                        @php
+                            $badgeClass = match ($announcement->category) {
+                                'penting' => 'text-red-700 bg-red-100/70',
+                                'jadwal' => 'text-emerald-700 bg-emerald-100/70',
+                                'hasil' => 'text-amber-700 bg-amber-100/70',
+                                default => 'text-blue-700 bg-blue-100/70',
+                            };
+                        @endphp
+                        <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200/80 hover:border-blue-300 transition flex flex-col justify-between">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2 mb-3">
+                                    <span class="text-xs font-semibold {{ $badgeClass }} inline-block px-2.5 py-1 rounded-md">
+                                        {{ $announcement->categoryLabel() }}
+                                    </span>
+                                    @if ($announcement->competition)
+                                        <span class="text-[11px] font-semibold text-slate-500">
+                                            {{ $announcement->competition->short_title }}
+                                        </span>
+                                    @endif
+                                </div>
+                                <h4 class="font-bold text-slate-900 mb-2">{{ $announcement->title }}</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">{{ $announcement->body }}</p>
+                            </div>
+                            @if ($announcement->published_at)
+                                <p class="text-[11px] text-slate-400 mt-4 pt-3 border-t border-slate-200/60">
+                                    Dipublikasikan {{ $announcement->published_at->translatedFormat('d M Y') }}
+                                </p>
+                            @endif
+                        </div>
+                    @empty
+                        <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200/80">
+                            <div class="text-xs font-semibold text-blue-700 bg-blue-100/60 inline-block px-2.5 py-1 rounded-md mb-3">Informasi Umum</div>
+                            <h4 class="font-bold text-slate-900 mb-2">Pendaftaran &amp; Verifikasi Berkas</h4>
+                            <p class="text-xs text-slate-500 leading-relaxed">Lengkapi biodata peserta, unggah berkas persyaratan, dan pantau status verifikasi melalui dashboard akun.</p>
+                        </div>
+                    @endforelse
                 </div>
             </div>
         </section>
@@ -715,6 +551,7 @@
                         <li><a href="javascript:void(0)" onclick="quickSelectCategory('olimpiade')" class="hover:text-blue-400 transition">POSI x Del Collaboration</a></li>
                         <li><a href="javascript:void(0)" onclick="quickSelectCategory('teknologi')" class="hover:text-blue-400 transition">Del Tech (Teknologi & IT)</a></li>
                         <li><a href="#pengumuman" class="hover:text-blue-400 transition">Pengumuman & Timeline</a></li>
+                        <li><a href="{{ route('certificates.verify') }}" class="hover:text-blue-400 transition">Cek Keaslian Sertifikat</a></li>
                     </ul>
                 </div>
 
@@ -862,59 +699,13 @@
 
     <!-- JAVASCRIPT LOGIC UNTUK SEARCH, FILTER & MODAL -->
     <script>
-        const competitionData = {
-            dmsc: {
-                title: "DMSC 2026 - Del Mathematics and Science Competition",
-                category: "Matematika & Sains Terapan",
-                organizer: "Institut Teknologi Del (IT Del)",
-                target: "Siswa/i SD, SMP, SMA & SMK Sederajat Seluruh Indonesia",
-                registrationPeriod: "10 Oktober 2026 s.d. 15 Desember 2026",
-                eventDate: "20 Desember 2026",
-                fee: "Rp 75.000 / Peserta",
-                prizes: [
-                    "Juara 1: Trophy + Piagam + Uang Pembinaan Rp 10.000.000 + Beasiswa Kuliah IT Del",
-                    "Juara 2: Trophy + Piagam + Uang Pembinaan Rp 7.500.000",
-                    "Juara 3: Trophy + Piagam + Uang Pembinaan Rp 5.000.000",
-                    "Seluruh Peserta: E-Sertifikat Nasional ber-barcode verifikasi resmi"
-                ],
-                syllabus: "Matematika Diskrit, Kalkulus Dasar, Logika Geometri, Fisika Mekanika, Termodinamika & Gelombang Sains.",
-                description: "DMSC merupakan agenda tahunan prestisius yang diadakan oleh civitas akademika IT Del untuk memupuk daya nalar kritis dan analitis calon generasi saintis masa depan."
-            },
-            posi: {
-                title: "POSI x Del - Pusat Olimpiade Indonesia",
-                category: "Olimpiade Sains Nasional Terpadu",
-                organizer: "Pusat Olimpiade Indonesia (POSI) bekerja sama dengan Del Olympic",
-                target: "Pelajar SMP & SMA Sederajat Seluruh Indonesia",
-                registrationPeriod: "1 November 2026 s.d. 28 Desember 2026",
-                eventDate: "10 Januari 2027",
-                fee: "Rp 50.000 / Peserta",
-                prizes: [
-                    "Medali Fisik (Emas, Perak, Perunggu) dikirim langsung ke alamat sekolah/peserta",
-                    "Piagam Penghargaan resmi tingkat nasional berlisensi POSI",
-                    "Akses pembahasan soal eksklusif dan pembinaan bimbingan juara",
-                    "E-Sertifikat Nasional berlisensi resmi"
-                ],
-                syllabus: "Bidang Matematika Terpadu, IPA / Biologi Terpadu, Fisika, Astronomi & Kebumian standar OSN Pusat Prestasi Nasional.",
-                description: "POSI adalah wadah kompetisi sains terpercaya di Indonesia dengan rekam jejak puluhan ribu peserta pelajar tiap tahun yang siap mencetak jawara sains tingkat nasional."
-            },
-            deltech: {
-                title: "Del Tech 2026 - Del Technology Competition",
-                category: "Teknologi Informasi & Rekayasa Komputer",
-                organizer: "Fakultas Informatika & Teknik Elektro Institut Teknologi Del",
-                target: "Siswa SMA/SMK dan Mahasiswa Aktif (Tim 1 - 3 Orang)",
-                registrationPeriod: "15 Oktober 2026 s.d. 20 Desember 2026",
-                eventDate: "5 Januari 2027",
-                fee: "Rp 100.000 / Tim",
-                prizes: [
-                    "Juara 1: Piala Bergilir Rektor + Uang Pembinaan Rp 15.000.000 + Golden Ticket Magang",
-                    "Juara 2: Trophy + Uang Pembinaan Rp 10.000.000",
-                    "Juara 3: Trophy + Uang Pembinaan Rp 7.000.000",
-                    "Best Innovation Award: Rp 3.000.000"
-                ],
-                syllabus: "Pilihan cabang: 1. Algoritma & Competitive Programming (C++, Java, Python), 2. Web UI/UX Design Challenge, 3. Artificial Intelligence & IoT Solution Prototype.",
-                description: "Del Tech menantang kreativitas generasi muda dalam rekayasa perangkat lunak dan solusi teknologi berdampak tinggi untuk menjawab problem nyata di era Society 5.0."
-            }
-        };
+        const competitionData = @json($competitionModalData ?? []);
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text ?? '';
+            return div.innerHTML;
+        }
 
         // Real-time filter and search function
         function applyFilters() {
@@ -990,49 +781,52 @@
             }
         }
 
+        let activeDetailKey = null;
+
         // Modal Detail Logic
         function openDetailModal(compKey) {
             const data = competitionData[compKey];
             if (!data) return;
+            activeDetailKey = compKey;
 
             const modalContent = document.getElementById('modal-content');
             modalContent.innerHTML = `
                 <div class="inline-block bg-blue-100 text-blue-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-2">
-                    ${data.category}
+                    ${escapeHtml(data.category)}
                 </div>
                 <h3 class="text-xl font-bold font-display text-slate-900 leading-snug mb-1">
-                    ${data.title}
+                    ${escapeHtml(data.title)}
                 </h3>
-                <p class="text-xs text-slate-500 mb-4">${data.organizer}</p>
+                <p class="text-xs text-slate-500 mb-4">${escapeHtml(data.organizer)}</p>
                 
                 <p class="text-xs text-slate-600 leading-relaxed mb-4 bg-slate-50 p-3 rounded-xl border border-slate-100">
-                    ${data.description}
+                    ${escapeHtml(data.description)}
                 </p>
 
                 <div class="space-y-2 text-xs border-y border-slate-100 py-3 mb-4">
-                    <div class="flex justify-between"><span class="text-slate-500">Peserta:</span> <strong class="text-slate-800">${data.target}</strong></div>
-                    <div class="flex justify-between"><span class="text-slate-500">Masa Pendaftaran:</span> <strong class="text-slate-800">${data.registrationPeriod}</strong></div>
-                    <div class="flex justify-between"><span class="text-slate-500">Tanggal Pelaksanaan:</span> <strong class="text-blue-700">${data.eventDate}</strong></div>
-                    <div class="flex justify-between"><span class="text-slate-500">Biaya Pendaftaran:</span> <strong class="text-emerald-600">${data.fee}</strong></div>
+                    <div class="flex justify-between gap-2"><span class="text-slate-500">Peserta:</span> <strong class="text-slate-800 text-right">${escapeHtml(data.target)}</strong></div>
+                    <div class="flex justify-between gap-2"><span class="text-slate-500">Masa Pendaftaran:</span> <strong class="text-slate-800 text-right">${escapeHtml(data.registrationPeriod)}</strong></div>
+                    <div class="flex justify-between gap-2"><span class="text-slate-500">Tanggal Pelaksanaan:</span> <strong class="text-blue-700 text-right">${escapeHtml(data.eventDate)}</strong></div>
+                    <div class="flex justify-between gap-2"><span class="text-slate-500">Biaya Pendaftaran:</span> <strong class="text-emerald-600 text-right">${escapeHtml(data.fee)}</strong></div>
                 </div>
 
                 <div class="mb-4">
                     <h5 class="text-xs font-bold text-slate-800 mb-1.5">Penghargaan & Hadiah:</h5>
                     <ul class="text-xs text-slate-600 list-disc list-inside space-y-1">
-                        ${data.prizes.map(p => `<li>${p}</li>`).join('')}
+                        ${(data.prizes || []).map(p => `<li>${escapeHtml(p)}</li>`).join('')}
                     </ul>
                 </div>
 
                 <div class="mb-5">
                     <h5 class="text-xs font-bold text-slate-800 mb-1">Silabus Materi:</h5>
-                    <p class="text-xs text-slate-500">${data.syllabus}</p>
+                    <p class="text-xs text-slate-500">${escapeHtml(data.syllabus)}</p>
                 </div>
 
                 <div class="flex space-x-3 pt-2">
-                    <button onclick="closeDetailModal()" class="w-1/2 py-2.5 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+                    <button onclick="closeDetailModal()" class="w-1/2 py-2.5 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer">
                         Tutup
                     </button>
-                    <button onclick="closeDetailModal(); openRegisterModal('${data.title}')" class="w-1/2 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow-xs transition">
+                    <button onclick="closeDetailModal(); openRegisterModal(competitionData[activeDetailKey]?.title || 'Kompetisi Del Olympic')" class="w-1/2 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow-xs transition cursor-pointer">
                         Daftar Lomba Ini
                     </button>
                 </div>

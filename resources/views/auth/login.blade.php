@@ -304,10 +304,10 @@
                                        class="block text-sm font-semibold text-slate-700">
                                     Kata Sandi
                                 </label>
-                                <span class="text-xs text-slate-400 cursor-default select-none"
-                                      title="Fitur ini akan tersedia segera">
+                                <a href="{{ route('password.request') }}"
+                                   class="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline transition">
                                     Lupa kata sandi?
-                                </span>
+                                </a>
                             </div>
                             <div class="relative">
                                 <div class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none">
