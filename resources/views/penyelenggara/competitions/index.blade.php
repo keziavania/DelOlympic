@@ -27,7 +27,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div class="sm:col-span-2">
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Lomba *</label>
-                            <select name="competition_id" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm">
+                            <select name="competition_id" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
                                 @foreach ($competitions as $comp)
                                     <option value="{{ $comp->id }}">{{ $comp->short_title }} — {{ $comp->title }}</option>
                                 @endforeach
@@ -35,7 +35,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
-                            <select name="category" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm">
+                            <select name="category" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
                                 <option value="info">Informasi</option>
                                 <option value="penting">Penting</option>
                                 <option value="jadwal">Jadwal</option>
@@ -47,13 +47,13 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Pengumuman *</label>
                         <input type="text" name="title" value="{{ old('title') }}" required placeholder="Contoh: Jadwal Simulasi CBT & Pembagian Ruang Ujian"
-                               class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm">
+                               class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
                     </div>
 
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Isi Pengumuman *</label>
                         <textarea name="body" rows="3" required placeholder="Tuliskan detail informasi yang perlu diketahui peserta..."
-                                  class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm">{{ old('body') }}</textarea>
+                                  class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">{{ old('body') }}</textarea>
                     </div>
 
                     <div class="flex flex-wrap items-center justify-between gap-3">

@@ -155,8 +155,26 @@
                             </a>
                         </div>
                     @endauth
+
+                    <!-- TOMBOL MENU MOBILE -->
+                    <button type="button"
+                            id="mobile-menu-toggle"
+                            onclick="toggleWelcomeMobileMenu()"
+                            class="md:hidden ml-2 p-2 rounded-full text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                            aria-label="Buka menu navigasi">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
                 </div>
             </header>
+
+            <!-- DROPDOWN NAVIGASI MOBILE -->
+            <div id="welcome-mobile-menu" class="hidden md:hidden max-w-6xl mx-auto mt-2 bg-white/95 backdrop-blur-md rounded-2xl shadow-lg border border-white/60 p-3 space-y-1 text-sm">
+                <a href="#" onclick="toggleWelcomeMobileMenu(false)" class="block px-4 py-2 rounded-xl bg-slate-100 text-slate-900 font-semibold">Beranda</a>
+                <a href="#daftar-lomba" onclick="toggleWelcomeMobileMenu(false)" class="block px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-50 font-medium">Kompetisi</a>
+                <a href="#pengumuman" onclick="toggleWelcomeMobileMenu(false)" class="block px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-50 font-medium">Pengumuman</a>
+            </div>
         </div>
 
         <!-- HERO CONTENT: JUDUL & TAGLINE "Show Your Skills. Own Your Moment." (TANPA WARNA LATAR, TULISAN SAJA TAPI SANGAT JELAS) -->
@@ -853,6 +871,16 @@
         function openLoginNotice(e) {
             e.preventDefault();
             alert("Fitur Masuk / Login akan segera dibuka pada tahap rilis pendaftaran gelombang pertama!");
+        }
+
+        function toggleWelcomeMobileMenu(forceState) {
+            const menu = document.getElementById('welcome-mobile-menu');
+            if (!menu) return;
+            if (typeof forceState === 'boolean') {
+                menu.classList.toggle('hidden', !forceState);
+            } else {
+                menu.classList.toggle('hidden');
+            }
         }
 
         // Close modal when clicking outside modal box

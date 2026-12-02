@@ -186,6 +186,12 @@
                                          alt="{{ $doc['title'] }} {{ $participant?->name }}"
                                          class="max-h-72 mx-auto rounded-lg object-contain">
                                 </div>
+                            @elseif ($ext === 'pdf')
+                                <div class="rounded-xl overflow-hidden border border-slate-200 bg-white">
+                                    <iframe src="{{ route('penyelenggara.participants.document', [$registration, $doc['type']]) }}"
+                                            title="Pratinjau {{ $doc['title'] }}"
+                                            class="w-full h-80 border-0"></iframe>
+                                </div>
                             @endif
                         @endif
                     </div>
@@ -271,7 +277,11 @@
 
                 {{-- Form 3: Tolak Permanen --}}
                 <div class="border-t border-slate-100 pt-4">
-                    <form method="POST" action="{{ route('penyelenggara.participants.reject', $registration) }}" class="space-y-3">
+                    <form id="form-reject-participant"
+                          method="POST"
+                          action="{{ route('penyelenggara.participants.reject', $registration) }}"
+                          data-no-loading
+                          class="space-y-3">
                         @csrf
                         <div>
                             <label for="rejection_reason" class="block text-xs font-semibold text-slate-700 mb-1.5">
@@ -284,7 +294,8 @@
                                       placeholder="Tuliskan alasan penolakan apabila peserta tidak memenuhi syarat lomba..."
                                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:bg-white focus:border-red-500">{{ old('rejection_reason', $registration->status === 'ditolak' ? $registration->admin_notes : '') }}</textarea>
                         </div>
-                        <button type="submit"
+                        <button type="button"
+                                onclick="openRejectConfirmModal()"
                                 class="w-full py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition cursor-pointer">
                             Tolak Pendaftaran
                         </button>
@@ -367,4 +378,59 @@
             </section>
         </div>
     </div>
+
+    {{-- Modal Konfirmasi Penolakan Pendaftaran --}}
+    <div id="reject-confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold font-display text-slate-900">Konfirmasi Tolak Pendaftaran</h3>
+                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                        Apakah Anda yakin ingin menolak pendaftaran <strong class="text-slate-700">{{ $participant?->name }}</strong>?
+                        Jika hanya ada berkas yang kurang atau buram, gunakan tombol <strong>Tolak &amp; Minta Perbaikan Berkas</strong>.
+                    </p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button type="button"
+                        onclick="closeRejectConfirmModal()"
+                        class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+                    Batal
+                </button>
+                <button type="button"
+                        onclick="confirmRejectParticipant()"
+                        class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">
+                    Ya, Tolak Pendaftaran
+                </button>
+            </div>
+        </div>
+    </div>
 @endsection
+
+@push('scripts')
+<script>
+    function openRejectConfirmModal() {
+        const reasonInput = document.getElementById('rejection_reason');
+        if (!reasonInput || !reasonInput.reportValidity()) {
+            return;
+        }
+        document.getElementById('reject-confirm-modal').classList.remove('hidden');
+    }
+
+    function closeRejectConfirmModal() {
+        document.getElementById('reject-confirm-modal').classList.add('hidden');
+    }
+
+    function confirmRejectParticipant() {
+        const form = document.getElementById('form-reject-participant');
+        if (form) {
+            form.submit();
+        }
+    }
+</script>
+@endpush

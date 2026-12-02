@@ -70,7 +70,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Status Pendaftaran</label>
-                                <select name="status" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                                <select name="status" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
                                     <option value="buka" {{ $competition->status === 'buka' ? 'selected' : '' }}>Pendaftaran Dibuka</option>
                                     <option value="segera" {{ $competition->status === 'segera' ? 'selected' : '' }}>Segera Dibuka</option>
                                     <option value="tutup" {{ $competition->status === 'tutup' ? 'selected' : '' }}>Ditutup</option>
@@ -79,27 +79,27 @@
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mulai Pendaftaran</label>
                                 <input type="date" name="registration_start" value="{{ $competition->registration_start?->format('Y-m-d') }}"
-                                       class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Batas Pendaftaran</label>
                                 <input type="date" name="registration_end" value="{{ $competition->registration_end?->format('Y-m-d') }}"
-                                       class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Technical Meeting</label>
                                 <input type="date" name="technical_meeting_date" value="{{ $competition->technical_meeting_date?->format('Y-m-d') }}"
-                                       class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tanggal Penyisihan</label>
                                 <input type="date" name="event_date" value="{{ $competition->event_date?->format('Y-m-d') }}"
-                                       class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tanggal Final</label>
                                 <input type="date" name="final_date" value="{{ $competition->final_date?->format('Y-m-d') }}"
-                                       class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
                             </div>
                         </div>
 
@@ -107,22 +107,22 @@
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Lokasi / Gedung Ujian</label>
                                 <input type="text" name="venue_name" value="{{ $competition->venue_name }}" placeholder="Contoh: Auditorium GD 5 Kampus IT Del"
-                                       class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ringkasan Total Hadiah</label>
                                 <input type="text" name="total_prize_summary" value="{{ $competition->total_prize_summary }}" placeholder="Contoh: Rp 25.000.000 + Beasiswa"
-                                       class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Link Grup Koordinasi (WA / Telegram)</label>
                                 <input type="url" name="group_link" value="{{ $competition->group_link }}" placeholder="https://chat.whatsapp.com/..."
-                                       class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Link Ujian CBT / Pengumpulan Karya</label>
                                 <input type="url" name="exam_link" value="{{ $competition->exam_link }}" placeholder="https://cbt.delolympic.id/..."
-                                       class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
                             </div>
                         </div>
 
@@ -130,17 +130,17 @@
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Alamat Lengkap Lokasi</label>
                                 <input type="text" name="venue_address" value="{{ $competition->venue_address }}" placeholder="Jl. Sisingamangaraja, Sitoluama, Laguboti"
-                                       class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Narahubung (Contact Person)</label>
                                 <input type="text" name="contact_person" value="{{ $competition->contact_person }}" placeholder="Panitia — +62 812-xxxx-xxxx"
-                                       class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
                             </div>
                         </div>
 
                         <button type="submit"
-                                class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+                                class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer transition">
                             Simpan Jadwal &amp; Pengaturan Lomba
                         </button>
                     </form>
@@ -165,16 +165,16 @@
                         @method('PUT')
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <input type="text" name="title" value="{{ $competition->title }}" required placeholder="Judul Lomba"
-                                   class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                                   class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
                             <input type="number" name="quota" value="{{ $competition->quota }}" required min="1" placeholder="Kuota"
-                                   class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                                   class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
                             <input type="number" name="registration_fee" value="{{ $competition->registration_fee }}" required min="0" placeholder="Biaya"
-                                   class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">
+                                   class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
                         </div>
                         <textarea name="description" rows="3" required placeholder="Deskripsi / Proposal Lomba"
-                                  class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">{{ $competition->description }}</textarea>
+                                  class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">{{ $competition->description }}</textarea>
                         <button type="submit"
-                                class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+                                class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer transition">
                             Ajukan Ulang ke Admin
                         </button>
                     </form>

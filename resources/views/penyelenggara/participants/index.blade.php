@@ -84,15 +84,37 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-sm">
                     @forelse ($registrations as $reg)
+                        @php
+                            $pUser = $reg->user;
+                            $pInitials = collect(explode(' ', trim((string) ($pUser?->name ?? 'P'))))
+                                ->filter()
+                                ->take(2)
+                                ->map(fn (string $part): string => strtoupper(mb_substr($part, 0, 1)))
+                                ->implode('');
+                        @endphp
                         <tr class="hover:bg-slate-50/60 transition">
                             <td class="px-5 py-4">
-                                <div class="font-semibold text-slate-900">{{ $reg->user?->name ?? '—' }}</div>
-                                <div class="text-xs text-slate-500">{{ $reg->user?->email ?? '—' }}</div>
-                                <div class="text-xs text-slate-500 mt-0.5">
-                                    {{ $reg->user?->school_name ?: 'Sekolah belum diisi' }}
-                                    @if ($reg->user?->education_level)
-                                        • {{ $reg->user->education_level }}
+                                <div class="flex items-start gap-3">
+                                    @if (! empty($pUser?->google_avatar))
+                                        <img src="{{ $pUser->google_avatar }}"
+                                             alt="{{ $pUser->name }}"
+                                             referrerpolicy="no-referrer"
+                                             class="w-9 h-9 rounded-full object-cover ring-1 ring-slate-200 shrink-0 mt-0.5">
+                                    @else
+                                        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-blue-600 to-indigo-500 text-white font-display font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                                            {{ $pInitials ?: 'P' }}
+                                        </div>
                                     @endif
+                                    <div class="min-w-0">
+                                        <div class="font-semibold text-slate-900">{{ $pUser?->name ?? '—' }}</div>
+                                        <div class="text-xs text-slate-500 truncate">{{ $pUser?->email ?? '—' }}</div>
+                                        <div class="text-xs text-slate-500 mt-0.5">
+                                            {{ $pUser?->school_name ?: 'Sekolah belum diisi' }}
+                                            @if ($pUser?->education_level)
+                                                • {{ $pUser->education_level }}
+                                            @endif
+                                        </div>
+                                    </div>
                                 </div>
                             </td>
                             <td class="px-5 py-4">
@@ -108,15 +130,18 @@
                                 @endif
                             </td>
                             <td class="px-5 py-4">
-                                <div class="flex flex-col gap-1 text-[11px]">
-                                    <span class="inline-flex items-center gap-1 {{ $reg->payment_proof_path ? 'text-emerald-700 font-semibold' : 'text-slate-400' }}">
-                                        {{ $reg->payment_proof_path ? '✓' : '○' }} Bukti Bayar
+                                <div class="flex flex-wrap gap-1.5 text-[11px]">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border font-medium {{ $reg->payment_proof_path ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-50 text-slate-400 border-slate-200' }}">
+                                        <span class="w-1.5 h-1.5 rounded-full {{ $reg->payment_proof_path ? 'bg-emerald-500' : 'bg-slate-300' }}"></span>
+                                        Bayar
                                     </span>
-                                    <span class="inline-flex items-center gap-1 {{ $reg->student_card_path ? 'text-emerald-700 font-semibold' : 'text-slate-400' }}">
-                                        {{ $reg->student_card_path ? '✓' : '○' }} Kartu Pelajar
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border font-medium {{ $reg->student_card_path ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-50 text-slate-400 border-slate-200' }}">
+                                        <span class="w-1.5 h-1.5 rounded-full {{ $reg->student_card_path ? 'bg-emerald-500' : 'bg-slate-300' }}"></span>
+                                        Kartu
                                     </span>
-                                    <span class="inline-flex items-center gap-1 {{ $reg->recommendation_letter_path ? 'text-emerald-700 font-semibold' : 'text-slate-400' }}">
-                                        {{ $reg->recommendation_letter_path ? '✓' : '○' }} Surat Rekomendasi
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border font-medium {{ $reg->recommendation_letter_path ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-50 text-slate-400 border-slate-200' }}">
+                                        <span class="w-1.5 h-1.5 rounded-full {{ $reg->recommendation_letter_path ? 'bg-emerald-500' : 'bg-slate-300' }}"></span>
+                                        Rekom
                                     </span>
                                 </div>
                             </td>

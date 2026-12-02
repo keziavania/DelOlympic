@@ -2,8 +2,42 @@
 
 @section('title', 'Sertifikat & Hasil')
 
+@push('styles')
+<style>
+    @media print {
+        @page {
+            size: landscape;
+            margin: 12mm;
+        }
+        aside, header, .no-print, #certificates-header, #certificates-grid {
+            display: none !important;
+        }
+        .lg\:pl-64 {
+            padding-left: 0 !important;
+        }
+        main {
+            padding: 0 !important;
+            margin: 0 !important;
+            max-width: 100% !important;
+        }
+        #certificate-modal {
+            position: static !important;
+            background: transparent !important;
+            padding: 0 !important;
+            display: block !important;
+        }
+        #certificate-modal-card {
+            box-shadow: none !important;
+            max-width: 100% !important;
+            padding: 0 !important;
+            border-radius: 0 !important;
+        }
+    }
+</style>
+@endpush
+
 @section('content')
-    <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div id="certificates-header" class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
             <h1 class="text-2xl font-extrabold font-display text-slate-900">Sertifikat & Hasil Lomba</h1>
             <p class="text-sm text-slate-500 mt-1">
@@ -27,7 +61,7 @@
             </a>
         </div>
     @else
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div id="certificates-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
             @foreach ($registrations as $reg)
                 <article class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 flex flex-col justify-between">
                     <div>
@@ -78,10 +112,10 @@
 
     {{-- Modal Pratinjau E-Sertifikat --}}
     <div id="certificate-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl relative">
+        <div id="certificate-modal-card" class="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl relative">
             <button type="button"
                     onclick="document.getElementById('certificate-modal').classList.add('hidden')"
-                    class="absolute top-4 right-4 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 cursor-pointer">
+                    class="no-print absolute top-4 right-4 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
@@ -108,7 +142,7 @@
                 </div>
             </div>
 
-            <div class="mt-5 flex justify-end gap-3">
+            <div class="no-print mt-5 flex justify-end gap-3">
                 <button type="button"
                         onclick="document.getElementById('certificate-modal').classList.add('hidden')"
                         class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
