@@ -1,14 +1,8 @@
 {{-- Daftar Pengajuan Lomba Milik Penyelenggara --}}
 <section class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-6 space-y-4">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-        <div>
-            <h2 class="text-base font-bold font-display text-slate-900">Pengajuan & Event Lomba Saya</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Pantau persetujuan admin, publikasikan lomba, atau periksa pendaftar pada tiap lomba.</p>
-        </div>
-        <a href="#form-ajukan-lomba"
-           class="inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition shrink-0">
-            + Ajukan Lomba Baru
-        </a>
+    <div class="border-b border-slate-100 pb-3">
+        <h2 class="text-base font-bold font-display text-slate-900">Pengajuan & Event Lomba Saya</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Pantau persetujuan admin, publikasikan lomba, atau periksa pendaftar pada tiap lomba.</p>
     </div>
 
     @forelse ($competitions as $competition)
@@ -171,8 +165,11 @@
                             <input type="number" name="registration_fee" value="{{ $competition->registration_fee }}" required min="0" placeholder="Biaya"
                                    class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
                         </div>
-                        <textarea name="description" rows="3" required placeholder="Deskripsi / Proposal Lomba"
-                                  class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">{{ $competition->description }}</textarea>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Unggah Proposal Perbaikan (PDF / DOC / DOCX / JPG / PNG, Opsional)</label>
+                            <input type="file" name="proposal" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                                   class="block w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-600 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700">
+                        </div>
                         <button type="submit"
                                 class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer transition">
                             Ajukan Ulang ke Admin
@@ -196,24 +193,10 @@
     <form method="POST" action="{{ route('penyelenggara.competitions.store') }}" enctype="multipart/form-data" class="space-y-4">
         @csrf
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
+            <div class="sm:col-span-2">
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Lomba *</label>
                 <input type="text" name="title" value="{{ old('title') }}" required
-                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Singkat *</label>
-                <input type="text" name="short_title" value="{{ old('short_title') }}" required
-                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Kategori *</label>
-                <input type="text" name="category" value="{{ old('category', 'sains') }}" required
-                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Label Kategori *</label>
-                <input type="text" name="category_label" value="{{ old('category_label', 'Matematika & Sains') }}" required
+                       placeholder="Contoh: Del Mathematics and Science Competition 2026"
                        class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">
             </div>
             <div>
@@ -247,32 +230,16 @@
         </div>
 
         <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Proposal / Deskripsi Lomba (min. 20 karakter) *</label>
-            <textarea name="description" rows="3" required
-                      class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">{{ old('description') }}</textarea>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Cabang Lomba (1 per baris)</label>
-                <textarea name="branches_text" rows="2" placeholder="Matematika&#10;Fisika"
-                          class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">{{ old('branches_text') }}</textarea>
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Persyaratan (1 per baris)</label>
-                <textarea name="requirements_text" rows="2" placeholder="Siswa aktif&#10;Kartu pelajar"
-                          class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">{{ old('requirements_text') }}</textarea>
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Silabus / Kisi-Kisi Materi (1 per baris, Opsional)</label>
-                <textarea name="syllabus_text" rows="2" placeholder="Aljabar & Kombinatorika&#10;Fisika Mekanika"
-                          class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">{{ old('syllabus_text') }}</textarea>
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Daftar Hadiah &amp; Penghargaan (1 per baris, Opsional)</label>
-                <textarea name="prizes_text" rows="2" placeholder="Juara 1: Trophy + Rp 5.000.000&#10;E-Sertifikat Nasional"
-                          class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">{{ old('prizes_text') }}</textarea>
-            </div>
+            <label for="proposal_file" class="block text-xs font-semibold text-slate-700 mb-1">
+                Proposal (Unggah Dokumen PDF / DOC / DOCX / JPG / PNG, maks. 5 MB) *
+            </label>
+            <input type="file"
+                   id="proposal_file"
+                   name="proposal"
+                   accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                   required
+                   class="block w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 bg-slate-50">
+            <p class="text-[11px] text-slate-400 mt-1">Dokumen proposal akan diperiksa oleh Admin Del Olympic sebelum lomba disetujui.</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -293,12 +260,7 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Ringkasan Total Hadiah</label>
-                <input type="text" name="total_prize_summary" value="{{ old('total_prize_summary') }}" placeholder="Contoh: Rp 15.000.000 + Medali"
-                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">
-            </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Lokasi / Gedung Ujian</label>
                 <input type="text" name="venue_name" value="{{ old('venue_name') }}" placeholder="Kampus IT Del, Sitoluama"
@@ -308,19 +270,6 @@
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Narahubung (Contact Person)</label>
                 <input type="text" name="contact_person" value="{{ old('contact_person') }}" placeholder="Panitia — +62 812-xxxx-xxxx"
                        class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Tautan Juknis (Opsional)</label>
-                <input type="url" name="guidebook_url" value="{{ old('guidebook_url') }}" placeholder="https://..."
-                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Unggah Dokumen Juknis (PDF/JPG/PNG, Opsional)</label>
-                <input type="file" name="juknis" accept=".pdf,.jpg,.jpeg,.png"
-                       class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-xs">
             </div>
         </div>
 

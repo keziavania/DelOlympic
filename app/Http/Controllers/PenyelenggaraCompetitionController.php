@@ -53,15 +53,16 @@ class PenyelenggaraCompetitionController extends Controller
 
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
-            'short_title' => ['required', 'string', 'max:100'],
-            'category' => ['required', 'string', 'max:50'],
-            'category_label' => ['required', 'string', 'max:100'],
+            'short_title' => ['nullable', 'string', 'max:100'],
+            'category' => ['nullable', 'string', 'max:50'],
+            'category_label' => ['nullable', 'string', 'max:100'],
             'participation_type' => ['required', 'in:individu,tim'],
             'education_levels' => ['required', 'array', 'min:1'],
             'education_levels.*' => ['string', 'in:SD,SMP,SMA,SMK,Lainnya'],
             'registration_fee' => ['required', 'integer', 'min:0'],
             'quota' => ['required', 'integer', 'min:1'],
-            'description' => ['required', 'string', 'min:20'],
+            'proposal' => ['required', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:5120'],
+            'description' => ['nullable', 'string'],
             'branches_text' => ['nullable', 'string'],
             'requirements_text' => ['nullable', 'string'],
             'syllabus_text' => ['nullable', 'string'],
@@ -78,28 +79,41 @@ class PenyelenggaraCompetitionController extends Controller
             'contact_person' => ['nullable', 'string', 'max:150'],
             'exam_link' => ['nullable', 'url', 'max:255'],
             'guidebook_url' => ['nullable', 'url', 'max:255'],
-            'juknis' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+        ], [
+            'proposal.required' => 'Dokumen proposal lomba wajib diunggah.',
+            'proposal.mimes' => 'Proposal harus berformat PDF, DOC, DOCX, JPG, atau PNG.',
+            'proposal.max' => 'Ukuran file proposal maksimal 5 MB.',
         ]);
+
+        $title = trim($validated['title']);
+        $shortTitle = ! empty($validated['short_title'])
+            ? trim($validated['short_title'])
+            : Str::limit($title, 60, '');
+        $category = ! empty($validated['category']) ? trim($validated['category']) : 'umum';
+        $categoryLabel = ! empty($validated['category_label']) ? trim($validated['category_label']) : 'Kompetisi Olimpiade';
 
         $branches = $this->splitLines($validated['branches_text'] ?? '');
         $requirements = $this->splitLines($validated['requirements_text'] ?? '');
         $syllabus = $this->splitLines($validated['syllabus_text'] ?? '');
         $prizes = $this->splitLines($validated['prizes_text'] ?? '');
-        $juknisPath = $request->hasFile('juknis')
-            ? $request->file('juknis')->store('juknis', 'local')
-            : null;
 
-        $slugBase = Str::slug($validated['short_title']);
+        $proposalFile = $request->file('proposal');
+        $proposalPath = $proposalFile->store('proposals', 'local');
+        $description = ! empty($validated['description'])
+            ? trim($validated['description'])
+            : 'Dokumen proposal terlampir: '.$proposalFile->getClientOriginalName();
+
+        $slugBase = Str::slug($shortTitle) ?: 'lomba';
         $slug = $slugBase.'-'.Str::lower(Str::random(5));
 
         Competition::create([
             'user_id' => $user->id,
             'slug' => $slug,
-            'title' => trim($validated['title']),
-            'short_title' => trim($validated['short_title']),
+            'title' => $title,
+            'short_title' => $shortTitle,
             'organizer' => $user->institution_name ?: $user->name,
-            'category' => trim($validated['category']),
-            'category_label' => trim($validated['category_label']),
+            'category' => $category,
+            'category_label' => $categoryLabel,
             'participation_type' => $validated['participation_type'],
             'min_team_members' => 1,
             'max_team_members' => $validated['participation_type'] === 'tim' ? 3 : 1,
@@ -117,7 +131,7 @@ class PenyelenggaraCompetitionController extends Controller
             'event_date' => $validated['event_date'] ?? null,
             'final_date' => $validated['final_date'] ?? null,
             'total_prize_summary' => ! empty($validated['total_prize_summary']) ? trim($validated['total_prize_summary']) : null,
-            'description' => trim($validated['description']),
+            'description' => $description,
             'branches' => $branches,
             'requirements' => $requirements,
             'syllabus' => $syllabus,
@@ -129,11 +143,11 @@ class PenyelenggaraCompetitionController extends Controller
             'contact_person' => ! empty($validated['contact_person']) ? trim($validated['contact_person']) : null,
             'exam_link' => $validated['exam_link'] ?? null,
             'guidebook_url' => $validated['guidebook_url'] ?? null,
-            'juknis_path' => $juknisPath,
+            'juknis_path' => $proposalPath,
         ]);
 
         return redirect()
-            ->route('penyelenggara.dashboard')
+            ->route('penyelenggara.competitions.index')
             ->with('success', 'Pengajuan lomba berhasil dikirim dan sedang menunggu persetujuan admin.');
     }
 
@@ -150,26 +164,38 @@ class PenyelenggaraCompetitionController extends Controller
 
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string', 'min:20'],
+            'description' => ['nullable', 'string'],
             'quota' => ['required', 'integer', 'min:1'],
             'registration_fee' => ['required', 'integer', 'min:0'],
             'branches_text' => ['nullable', 'string'],
             'requirements_text' => ['nullable', 'string'],
             'guidebook_url' => ['nullable', 'url', 'max:255'],
+            'proposal' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:5120'],
             'juknis' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ]);
 
         $juknisPath = $competition->juknis_path;
-        if ($request->hasFile('juknis')) {
+        $description = ! empty($validated['description'])
+            ? trim($validated['description'])
+            : $competition->description;
+
+        $uploadedFile = $request->file('proposal') ?? $request->file('juknis');
+        if ($uploadedFile !== null) {
             if ($juknisPath) {
                 Storage::disk('local')->delete($juknisPath);
             }
-            $juknisPath = $request->file('juknis')->store('juknis', 'local');
+            $juknisPath = $uploadedFile->store('proposals', 'local');
+            if (empty($validated['description'])) {
+                $description = 'Dokumen proposal terlampir: '.$uploadedFile->getClientOriginalName();
+            }
         }
 
+        $title = trim($validated['title']);
+
         $competition->update([
-            'title' => trim($validated['title']),
-            'description' => trim($validated['description']),
+            'title' => $title,
+            'short_title' => Str::limit($title, 60, ''),
+            'description' => $description,
             'quota' => (int) $validated['quota'],
             'registration_fee' => (int) $validated['registration_fee'],
             'branches' => $this->splitLines($validated['branches_text'] ?? ''),
@@ -184,7 +210,7 @@ class PenyelenggaraCompetitionController extends Controller
         ]);
 
         return redirect()
-            ->route('penyelenggara.dashboard')
+            ->route('penyelenggara.competitions.index')
             ->with('success', "Pengajuan lomba \"{$competition->title}\" berhasil diperbarui dan diajukan ulang.");
     }
 
