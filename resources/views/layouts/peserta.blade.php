@@ -252,5 +252,6 @@
     </script>
     @include('partials.dashboard-scripts')
     @stack('scripts')
+    @include('partials.whatsapp-helpdesk')
 </body>
 </html>
