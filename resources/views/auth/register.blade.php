@@ -541,7 +541,5 @@
             text.textContent = 'Memeriksa...';
         });
     </script>
-
-    @include('partials.whatsapp-helpdesk')
 </body>
 </html>

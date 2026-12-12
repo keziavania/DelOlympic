@@ -573,15 +573,21 @@
                     <h5 class="text-white text-xs font-bold uppercase tracking-wider mb-3">Kontak & Bantuan</h5>
                     <ul class="space-y-2 text-xs">
                         <li class="flex items-center">
-                            <span class="w-2 h-2 rounded-full bg-blue-500 mr-2"></span>
-                            <span>Email: olympic@del.ac.id</span>
+                            <span class="w-2 h-2 rounded-full bg-blue-500 mr-2 flex-shrink-0"></span>
+                            <a href="mailto:olympic@del.ac.id" class="hover:text-blue-400 transition">Email: olympic@del.ac.id</a>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="w-2 h-2 rounded-full bg-blue-500 mr-2 mt-1.5 flex-shrink-0"></span>
+                            <div class="space-y-1">
+                                <span class="block">WhatsApp:</span>
+                                <a href="https://wa.me/6287860463635" target="_blank" rel="noopener noreferrer" class="block text-slate-300 hover:text-emerald-400 transition">Yesika Saragih (+62 878-6046-3635)</a>
+                                <a href="https://wa.me/6281361507704" target="_blank" rel="noopener noreferrer" class="block text-slate-300 hover:text-emerald-400 transition">Kelvin Marpaung (+62 813-6150-7704)</a>
+                                <a href="https://wa.me/6282164537166" target="_blank" rel="noopener noreferrer" class="block text-slate-300 hover:text-emerald-400 transition">Kezia Pasaribu (+62 821-6453-7166)</a>
+                                <a href="https://wa.me/6281396305139" target="_blank" rel="noopener noreferrer" class="block text-slate-300 hover:text-emerald-400 transition">Jaya Simbolon (+62 813-9630-5139)</a>
+                            </div>
                         </li>
                         <li class="flex items-center">
-                            <span class="w-2 h-2 rounded-full bg-blue-500 mr-2"></span>
-                            <span>WhatsApp: +62 812-3456-7890</span>
-                        </li>
-                        <li class="flex items-center">
-                            <span class="w-2 h-2 rounded-full bg-blue-500 mr-2"></span>
+                            <span class="w-2 h-2 rounded-full bg-blue-500 mr-2 flex-shrink-0"></span>
                             <span>Instagram: @delolympic.official</span>
                         </li>
                     </ul>
@@ -895,7 +901,5 @@
             }
         };
     </script>
-
-    @include('partials.whatsapp-helpdesk')
 </body>
 </html>

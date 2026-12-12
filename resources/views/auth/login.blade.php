@@ -820,7 +820,5 @@
             emailInput.focus();
         @endif
     </script>
-
-    @include('partials.whatsapp-helpdesk')
 </body>
 </html>
