@@ -67,12 +67,11 @@
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col justify-between selection:bg-blue-600 selection:text-white">
 
-    <!-- HERO SECTION WITH CAMPUS BACKGROUND -->
-    <section class="relative min-h-[580px] sm:min-h-[640px] md:min-h-[700px] flex flex-col justify-between bg-cover bg-center bg-no-repeat overflow-hidden" 
-             style="background-image: url('{{ asset('images/del-campus.jpg') }}');">
-        
-        <!-- Overlay halus agar foto tetap cerah dan teks sangat jelas -->
-        <div class="absolute inset-0 bg-gradient-to-b from-black/20 via-black/15 to-black/45 pointer-events-none"></div>
+    <!-- HERO SECTION WITH EXACT PLAZA DEL BLUE BRUSH-STROKE SPLIT (FULL VIEWPORT HEIGHT) -->
+    <section class="relative min-h-screen flex flex-col justify-between overflow-hidden bg-[#1a6dd6] bg-cover bg-center bg-no-repeat"
+             style="background-image: url('{{ asset('images/hero-plaza-split.jpg') }}');">
+        <!-- Overlay biru halus khusus layar HP agar teks tetap kontras di layar sempit -->
+        <div class="md:hidden absolute inset-0 bg-[#196fd4]/75 pointer-events-none z-10"></div>
 
         <!-- FLOATING TOP NAVBAR BERBENTUK KAPSUL / PILL (SESUAI GAMBAR 3) -->
         <div class="relative z-30 w-full px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6">
@@ -177,22 +176,59 @@
             </div>
         </div>
 
-        <!-- HERO CONTENT: JUDUL & TAGLINE "Show Your Skills. Own Your Moment." (TANPA WARNA LATAR, TULISAN SAJA TAPI SANGAT JELAS) -->
-        <div class="relative z-20 max-w-4xl mx-auto px-4 sm:px-6 text-center my-auto py-16 sm:py-20">
-            <!-- Judul Utama -->
-            <h1 class="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white tracking-tight font-display drop-shadow-[0_4px_16px_rgba(0,0,0,0.75)] leading-tight mb-4">
-                Selamat Datang di<br>
-                <span class="text-white">Del Olympic</span>
-            </h1>
+        <!-- HERO CONTENT: RATA KIRI DI DALAM SAPUAN BIRU + PANAH KIRI & KANAN -->
+        <div class="relative z-20 w-full my-auto py-12 sm:py-16">
+            <!-- Panah Kiri -->
+            <button type="button"
+                    onclick="switchHeroSlide(-1)"
+                    class="hidden sm:flex absolute left-3 lg:left-6 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full border border-white/55 bg-black/15 hover:bg-black/35 text-white items-center justify-center backdrop-blur-xs transition cursor-pointer z-30"
+                    aria-label="Slide sebelumnya">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </button>
 
-            <!-- Tagline Sesuai Permintaan (Tanpa latar belakang, tulisan tajam & kontras tinggi) -->
-            <p class="text-base sm:text-xl md:text-2xl font-semibold text-white tracking-wide drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] max-w-2xl mx-auto">
-                Show Your Skills. Own Your Moment.
-            </p>
+            <!-- Panah Kanan -->
+            <button type="button"
+                    onclick="switchHeroSlide(1)"
+                    class="hidden sm:flex absolute right-3 lg:right-6 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full border border-white/55 bg-black/15 hover:bg-black/35 text-white items-center justify-center backdrop-blur-xs transition cursor-pointer z-30"
+                    aria-label="Slide berikutnya">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
+
+            <div class="max-w-7xl mx-auto px-6 sm:px-14 lg:px-20">
+                <div class="max-w-lg lg:max-w-[540px] text-left">
+                    <!-- Eyebrow Badge -->
+                    <p id="hero-eyebrow" class="inline-flex items-center gap-2 text-xs sm:text-[13px] font-semibold uppercase tracking-[0.15em] text-blue-100 mb-3 drop-shadow-xs">
+                        <svg class="w-4 h-4 text-blue-100 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                        </svg>
+                        <span>INSTITUT TEKNOLOGI DEL • KOMPETISI TAHUNAN</span>
+                    </p>
+
+                    <!-- Judul Utama -->
+                    <h1 id="hero-title" class="text-white font-display tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.25)] mb-4">
+                        <span class="block text-3xl sm:text-4xl lg:text-[2.9rem] font-extrabold leading-tight">Selamat Datang di</span>
+                        <span class="block text-5xl sm:text-6xl lg:text-[4.5rem] font-black leading-[1.03] mt-0.5">Del Olympic</span>
+                    </h1>
+
+                    <!-- Tagline -->
+                    <p id="hero-tagline" class="text-base sm:text-xl font-extrabold uppercase tracking-wide text-white mb-3.5 drop-shadow-[0_1px_6px_rgba(0,0,0,0.25)]">
+                        SHOW YOUR SKILLS. OWN YOUR MOMENT.
+                    </p>
+
+                    <!-- Deskripsi Singkat -->
+                    <p id="hero-description" class="text-sm sm:text-base text-blue-50/95 leading-relaxed max-w-lg drop-shadow-xs">
+                        Ajang kompetisi sains, teknologi, seni, dan olahraga tahunan terbesar di Institut Teknologi Del. Tunjukkan bakat terbaikmu dan raih momen kemenanganmu.
+                    </p>
+                </div>
+            </div>
         </div>
 
-        <!-- Bottom gradient fade into section below -->
-        <div class="relative z-10 w-full h-10 bg-gradient-to-t from-slate-50 to-transparent"></div>
+        <!-- Spacer bawah agar penuh 1 layar tanpa gradasi putih -->
+        <div class="relative z-10 h-6"></div>
     </section>
 
     <!-- MAIN BODY SECTION -->
@@ -887,6 +923,36 @@
             } else {
                 menu.classList.toggle('hidden');
             }
+        }
+
+        const heroSlides = [
+            {
+                eyebrow: 'INSTITUT TEKNOLOGI DEL • KOMPETISI TAHUNAN',
+                titleHtml: '<span class="block text-3xl sm:text-4xl lg:text-[2.9rem] font-extrabold leading-tight">Selamat Datang di</span><span class="block text-5xl sm:text-6xl lg:text-[4.5rem] font-black leading-[1.03] mt-0.5">Del Olympic</span>',
+                tagline: 'SHOW YOUR SKILLS. OWN YOUR MOMENT.',
+                description: 'Ajang kompetisi sains, teknologi, seni, dan olahraga tahunan terbesar di Institut Teknologi Del. Tunjukkan bakat terbaikmu dan raih momen kemenanganmu.'
+            },
+            {
+                eyebrow: 'DMSC • POSI X DEL • DEL TECH 2026',
+                titleHtml: '<span class="block text-3xl sm:text-4xl lg:text-[2.9rem] font-extrabold leading-tight">Ukir Prestasi di</span><span class="block text-5xl sm:text-6xl lg:text-[4.5rem] font-black leading-[1.03] mt-0.5">Kampus IT Del</span>',
+                tagline: 'MARTUHAN • MARROHA • MARBISUK',
+                description: 'Daftar kompetisi tingkat nasional secara terpusat, pantau verifikasi berkas secara transparan, dan raih pengalaman bertanding terbaik bersama pelajar se-Indonesia.'
+            }
+        ];
+        let currentHeroSlide = 0;
+
+        function switchHeroSlide(direction) {
+            currentHeroSlide = (currentHeroSlide + direction + heroSlides.length) % heroSlides.length;
+            const slide = heroSlides[currentHeroSlide];
+            const eyebrowSpan = document.querySelector('#hero-eyebrow span');
+            const titleEl = document.getElementById('hero-title');
+            const taglineEl = document.getElementById('hero-tagline');
+            const descEl = document.getElementById('hero-description');
+
+            if (eyebrowSpan) eyebrowSpan.textContent = slide.eyebrow;
+            if (titleEl) titleEl.innerHTML = slide.titleHtml;
+            if (taglineEl) taglineEl.textContent = slide.tagline;
+            if (descEl) descEl.textContent = slide.description;
         }
 
         // Close modal when clicking outside modal box
