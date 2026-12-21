@@ -100,7 +100,7 @@
                             </td>
                             <td class="px-5 py-4 text-right">
                                 <a href="{{ route('admin.competitions.show', $competition) }}"
-                                   class="inline-flex items-center px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold transition">
+                                   class="inline-flex items-center px-3 py-1.5 rounded-xl bg-[#56B6C6] text-[#071952] hover:bg-[#42A2B2] text-xs font-bold transition">
                                     Tinjau
                                 </a>
                             </td>

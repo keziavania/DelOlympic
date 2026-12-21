@@ -99,16 +99,16 @@
                     $isEligible = $competition->supportsEducationLevel($user->education_level);
                     $remaining = max(0, $competition->quota - $competition->registrations_count);
                     $gradientClass = match ($competition->accent_color) {
-                        'sky' => 'from-indigo-950/90 via-sky-900/45 to-transparent',
-                        'teal' => 'from-teal-950/90 via-teal-900/45 to-transparent',
-                        default => 'from-blue-950/90 via-blue-900/45 to-transparent',
+                        'sky' => 'from-[#071952]/92 via-[#1A5B78]/45 to-transparent',
+                        'teal' => 'from-[#071952]/92 via-[#2A7F9E]/45 to-transparent',
+                        default => 'from-[#071952]/92 via-[#071952]/45 to-transparent',
                     };
                 @endphp
 
-                <article class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-lg transition-all duration-200 flex flex-col justify-between overflow-hidden group">
+                <article class="bg-white rounded-2xl border border-[#8ACBD0]/55 shadow-2xs hover:border-[#56B6C6] hover:shadow-lg transition-all duration-200 flex flex-col justify-between overflow-hidden group">
                     <div>
                         {{-- Card Header --}}
-                        <div class="relative h-44 bg-slate-900 overflow-hidden">
+                        <div class="relative h-44 bg-[#071952] overflow-hidden">
                             @if ($competition->theme_image)
                                 <img src="{{ asset($competition->theme_image) }}"
                                      alt="{{ $competition->short_title }}"

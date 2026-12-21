@@ -13,9 +13,9 @@
 @section('content')
     @php
         $bannerGradient = match ($competition->accent_color) {
-            'sky' => 'from-[#0f172a] via-sky-800 to-blue-600',
-            'teal' => 'from-[#0b1c3d] via-teal-800 to-emerald-600',
-            default => 'from-[#0b1c3d] via-[#1640a8] to-[#1660eb]',
+            'sky' => 'from-[#071952] via-[#0E2B75] to-[#1A5B78]',
+            'teal' => 'from-[#071952] via-[#144B63] to-[#2A7F9E]',
+            default => 'from-[#071952] via-[#0E2B75] to-[#1A5B78]',
         };
     @endphp
 

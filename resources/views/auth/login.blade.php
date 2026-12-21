@@ -13,57 +13,9 @@
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Poppins', 'sans-serif'],
-                    },
-                    colors: {
-                        del: {
-                            50:      '#f0f7ff',
-                            100:     '#e0effe',
-                            200:     '#bae0fd',
-                            300:     '#7cc7fb',
-                            400:     '#38a8f8',
-                            500:     '#0ea5e9',
-                            600:     '#0284c7',
-                            700:     '#0369a1',
-                            800:     '#075985',
-                            900:     '#0c4a6e',
-                            primary: '#1660eb',
-                            dark:    '#0b1c3d',
-                        }
-                    },
-                    animation: {
-                        'fade-in-up': 'fadeInUp 0.45s ease-out forwards',
-                    },
-                    keyframes: {
-                        fadeInUp: {
-                            '0%':   { opacity: '0', transform: 'translateY(16px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0)' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    @include('partials.theme-config')
 
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-        h1, h2, h3, h4, h5, .font-display {
-            font-family: 'Poppins', sans-serif;
-        }
-
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-
         /* Foto kampus asli Del Olympic */
         .bg-campus {
             background-image: url('{{ asset('images/del-campus.jpg') }}');
@@ -72,27 +24,17 @@
             background-repeat: no-repeat;
         }
 
-        .input-field:focus {
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(22, 96, 235, 0.15);
-        }
-
-        .btn-loading {
-            pointer-events: none;
-            opacity: 0.8;
-        }
-
         .login-card {
-            box-shadow: 0 20px 60px rgba(15, 23, 42, 0.08), 0 4px 18px rgba(15, 23, 42, 0.05);
+            box-shadow: 0 20px 60px rgba(7, 25, 82, 0.08), 0 4px 18px rgba(7, 25, 82, 0.05);
         }
 
         .account-dropdown {
-            box-shadow: 0 18px 40px -8px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.06);
+            box-shadow: 0 18px 40px -8px rgba(7, 25, 82, 0.14), 0 4px 12px rgba(7, 25, 82, 0.06);
         }
     </style>
 </head>
 
-<body class="min-h-screen antialiased text-slate-800 selection:bg-blue-600 selection:text-white relative">
+<body class="min-h-screen antialiased text-[#071952] selection:bg-[#071952] selection:text-[#EFE3CA] relative">
 
     @php
         $rememberedAccounts = $rememberedAccounts ?? [];
@@ -105,36 +47,36 @@
         {{-- ========== SISI KIRI: Foto Kampus Asli + Branding ========== --}}
         <div class="hidden lg:block lg:w-1/2 xl:w-2/5 relative">
             <div class="sticky top-0 h-screen w-full bg-campus overflow-hidden flex flex-col justify-between p-8 xl:p-12 text-white">
-                <div class="absolute inset-0 bg-gradient-to-br from-[#0b1c3d]/90 via-[#1660eb]/60 to-[#0b1c3d]/80 pointer-events-none"></div>
+                <div class="absolute inset-0 bg-gradient-to-br from-[#071952]/92 via-[#071952]/75 to-[#0D2B7A]/85 pointer-events-none"></div>
 
                 <div></div>
 
                 <div class="relative z-10 space-y-4 my-auto py-6">
                     <h1 class="text-3xl xl:text-4xl font-bold font-display leading-tight">
                         Selamat Datang<br>
-                        di <span class="text-blue-300">Del Olympic</span>
+                        di <span class="text-[#8ACBD0]">Del Olympic</span>
                     </h1>
 
-                    <p class="text-blue-100/90 text-base leading-relaxed max-w-sm">
+                    <p class="text-[#EFE3CA]/90 text-base leading-relaxed max-w-sm">
                         Platform manajemen olimpiade resmi Institut Teknologi Del.
                         Kelola kompetisi, pantau peserta, dan raih prestasi terbaik bersama kami.
                     </p>
                 </div>
 
-                <div class="relative z-10 text-blue-200/70 text-xs">
+                <div class="relative z-10 text-[#EFE3CA]/70 text-xs">
                     © {{ date('Y') }} Del Olympic — Institut Teknologi Del
                 </div>
             </div>
         </div>
 
         {{-- ========== SISI KANAN: Form Login ========== --}}
-        <div class="w-full lg:w-1/2 xl:w-3/5 flex items-center justify-center min-h-screen bg-[#f4f7fc] px-4 py-10 sm:px-8">
+        <div class="w-full lg:w-1/2 xl:w-3/5 flex items-center justify-center min-h-screen bg-[#FAF6EE] px-4 py-10 sm:px-8">
             <div class="w-full max-w-[440px] animate-fade-in-up">
 
                 {{-- Tombol Kembali di atas card --}}
                 <div class="mb-4 flex items-center">
                     <a href="{{ url('/') }}"
-                       class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-500 hover:text-blue-600 transition group">
+                       class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#071952]/75 hover:text-[#071952] transition group">
                         <svg class="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                         </svg>

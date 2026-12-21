@@ -41,17 +41,17 @@
      role="dialog"
      aria-modal="true"
      aria-label="Butuh bantuan? Hubungi nomor ini">
-    <div class="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
-        <div class="bg-gradient-to-r from-emerald-600 to-green-600 px-5 py-4 text-white flex items-start justify-between gap-3">
+    <div class="w-full max-w-md rounded-2xl bg-white border border-[#8ACBD0]/50 shadow-2xl overflow-hidden">
+        <div class="bg-gradient-to-r from-[#071952] to-[#11337A] px-5 py-4 text-white flex items-start justify-between gap-3">
             <div>
                 <h3 class="text-sm sm:text-base font-bold leading-snug">Butuh bantuan? Hubungi nomor ini</h3>
-                <p class="text-[11px] text-emerald-50/90 mt-0.5">
+                <p class="text-[11px] text-[#8ACBD0] mt-0.5">
                     Pilih kontak di bawah untuk chat langsung via WhatsApp
                 </p>
             </div>
             <button type="button"
                     onclick="closeWaHelpdeskModal()"
-                    class="p-1 rounded-lg text-emerald-100 hover:text-white hover:bg-white/15 transition cursor-pointer"
+                    class="p-1 rounded-lg text-[#8ACBD0] hover:text-white hover:bg-white/15 transition cursor-pointer"
                     aria-label="Tutup daftar kontak WhatsApp">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -59,19 +59,19 @@
             </button>
         </div>
 
-        <div class="divide-y divide-slate-100">
+        <div class="divide-y divide-[#EBF6F7]">
             @foreach ($waContacts as $contact)
                 @php
                     $prefillText = "Halo Kak {$contact['name']}, saya {$senderIdentity} di website Del Olympic butuh bantuan terkait pendaftaran.";
                     $waUrl = 'https://wa.me/'.$contact['wa_number'].'?text='.rawurlencode($prefillText);
                 @endphp
-                <div class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50/80 transition">
+                <div class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-[#FAF8F3] transition">
                     <div class="flex items-center gap-3 min-w-0">
                         <div class="w-9 h-9 rounded-full {{ $contact['avatar_bg'] }} flex items-center justify-center text-xs font-bold flex-shrink-0">
                             {{ $contact['initials'] }}
                         </div>
                         <div class="min-w-0">
-                            <p class="text-xs sm:text-sm font-semibold text-slate-900 truncate">{{ $contact['name'] }}</p>
+                            <p class="text-xs sm:text-sm font-semibold text-[#071952] truncate">{{ $contact['name'] }}</p>
                             <p class="text-[11px] text-slate-500 font-mono truncate">{{ $contact['display_phone'] }}</p>
                         </div>
                     </div>
@@ -89,8 +89,8 @@
             @endforeach
         </div>
 
-        <div class="bg-slate-50 px-4 py-2.5 border-t border-slate-100 text-center">
-            <p class="text-[11px] text-slate-500">
+        <div class="bg-[#FAF6EE] px-4 py-2.5 border-t border-[#E8DFCE] text-center">
+            <p class="text-[11px] text-[#071952]/75">
                 Klik <strong>Chat WA</strong> untuk membuka WhatsApp dengan pesan otomatis.
             </p>
         </div>

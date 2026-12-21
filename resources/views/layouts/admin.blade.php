@@ -10,37 +10,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Poppins', 'sans-serif'],
-                    },
-                    colors: {
-                        del: {
-                            primary: '#1660eb',
-                            dark: '#0b1c3d',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
-            color: #0f172a;
-        }
-        h1, h2, h3, h4, .font-display {
-            font-family: 'Poppins', sans-serif;
-        }
-    </style>
+    @include('partials.theme-config')
     @stack('styles')
 </head>
-<body class="bg-slate-50 text-slate-900 antialiased min-h-screen">
+<body class="bg-[#FAF8F3] text-[#071952] antialiased min-h-screen">
 
     @php
         $authUser = $user ?? auth()->user();
@@ -84,23 +57,25 @@
              class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden"></div>
 
         <aside id="admin-sidebar"
-               class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200/90 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+               class="fixed inset-y-0 left-0 z-50 w-64 bg-[#071952] text-white border-r border-white/10 shadow-xl flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
             <div>
-                <div class="px-5 py-5 border-b border-slate-100 flex items-center justify-between">
+                <div class="px-5 py-5 border-b border-white/10 flex items-center justify-between">
                     <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 group">
-                        <img src="{{ asset('images/logo.png') }}"
-                             alt="Logo Del Olympic"
-                             class="h-9 w-auto object-contain transition-transform group-hover:scale-105">
+                        <div class="bg-white p-1.5 rounded-xl shadow-xs">
+                            <img src="{{ asset('images/logo.png') }}"
+                                 alt="Logo Del Olympic"
+                                 class="h-8 w-auto object-contain transition-transform group-hover:scale-105">
+                        </div>
                         <div>
-                            <div class="font-display font-bold text-slate-900 text-base leading-tight">Del Olympic</div>
-                            <span class="inline-flex items-center mt-0.5 text-[11px] font-semibold bg-red-100 text-red-700 px-2 py-0.5 rounded-full">
+                            <div class="font-display font-bold text-white text-base leading-tight">Del Olympic</div>
+                            <span class="inline-flex items-center mt-0.5 text-[11px] font-semibold bg-white/15 text-[#EFE3CA] border border-white/25 px-2 py-0.5 rounded-full">
                                 Admin
                             </span>
                         </div>
                     </a>
                     <button type="button"
                             onclick="toggleAdminSidebar()"
-                            class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                            class="lg:hidden p-1.5 rounded-lg text-white/70 hover:bg-white/10 hover:text-white"
                             aria-label="Tutup menu">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -111,8 +86,8 @@
                 <nav class="p-3.5 space-y-1.5" aria-label="Menu Dashboard Admin">
                     @foreach ($navItems as $item)
                         <a href="{{ route($item['route']) }}"
-                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition {{ $item['active'] ? 'bg-blue-50 text-blue-700 font-semibold shadow-2xs' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
-                            <svg class="w-5 h-5 flex-shrink-0 {{ $item['active'] ? 'text-blue-600' : 'text-slate-400' }}"
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition {{ $item['active'] ? 'bg-[#56B6C6] text-[#071952] font-bold shadow-sm' : 'text-white/80 font-medium hover:bg-white/10 hover:text-white' }}">
+                            <svg class="w-5 h-5 flex-shrink-0 {{ $item['active'] ? 'text-[#071952]' : 'text-[#8ACBD0]/80' }}"
                                  fill="none"
                                  stroke="currentColor"
                                  viewBox="0 0 24 24">
@@ -124,10 +99,10 @@
                 </nav>
             </div>
 
-            <div class="p-4 border-t border-slate-100 space-y-2">
+            <div class="p-4 border-t border-white/10 space-y-2">
                 <a href="{{ route('home') }}"
-                   class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition">
-                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                   class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-medium text-white/75 hover:bg-white/10 hover:text-white transition">
+                    <svg class="w-4 h-4 text-[#8ACBD0]/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                     </svg>
                     <span>Halaman Depan</span>
@@ -135,7 +110,7 @@
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit"
-                            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50 transition cursor-pointer">
+                            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-rose-200 hover:bg-red-500/20 hover:text-white transition cursor-pointer">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                         </svg>
@@ -146,30 +121,30 @@
         </aside>
 
         <div class="flex-1 flex flex-col min-w-0 lg:pl-64">
-            <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+            <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#8ACBD0]/45">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
                     <div class="flex items-center gap-3 flex-1 min-w-0">
                         <button type="button"
                                 onclick="toggleAdminSidebar()"
-                                class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition"
+                                class="lg:hidden p-2 rounded-xl text-[#071952] hover:bg-[#EBF6F7] transition"
                                 aria-label="Buka menu navigasi">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                             </svg>
                         </button>
-                        <div class="text-sm font-semibold text-slate-700 truncate">
+                        <div class="text-sm font-semibold text-[#071952] truncate">
                             @yield('header_title', 'Panel Administrasi Del Olympic')
                         </div>
                     </div>
 
                     <div class="flex items-center gap-3 flex-shrink-0">
                         <a href="{{ route('admin.profile') }}"
-                           class="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full border border-slate-200/80 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/40 transition">
-                            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-red-600 to-rose-500 text-white font-display font-bold text-xs flex items-center justify-center shadow-xs">
+                           class="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full border border-[#8ACBD0]/55 bg-[#FAF8F3] hover:border-[#56B6C6] hover:bg-[#EFE3CA]/40 transition">
+                            <div class="w-8 h-8 rounded-full bg-[#071952] text-[#EFE3CA] font-display font-bold text-xs flex items-center justify-center shadow-xs">
                                 {{ $initials ?: 'A' }}
                             </div>
                             <div class="hidden md:block text-left leading-tight">
-                                <div class="text-xs font-semibold text-slate-900 truncate max-w-[160px]">{{ $authUser->name }}</div>
+                                <div class="text-xs font-semibold text-[#071952] truncate max-w-[160px]">{{ $authUser->name }}</div>
                                 <div class="text-[11px] text-slate-500 truncate max-w-[160px]">Administrator</div>
                             </div>
                         </a>

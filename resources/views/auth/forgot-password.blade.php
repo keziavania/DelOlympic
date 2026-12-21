@@ -9,9 +9,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    @include('partials.theme-config')
     <style>
-        body { font-family: 'Inter', sans-serif; }
-        h1, h2, .font-display { font-family: 'Poppins', sans-serif; }
         .bg-campus {
             background-image: url('{{ asset('images/del-campus.jpg') }}');
             background-size: cover;
@@ -19,21 +18,21 @@
         }
     </style>
 </head>
-<body class="min-h-screen antialiased text-slate-800 bg-[#f4f7fc]">
+<body class="min-h-screen antialiased text-[#071952] bg-[#FAF6EE]">
     <div class="min-h-screen flex">
         <div class="hidden lg:block lg:w-1/2 xl:w-2/5 relative">
             <div class="sticky top-0 h-screen w-full bg-campus overflow-hidden flex flex-col justify-between p-10 xl:p-12 text-white">
-                <div class="absolute inset-0 bg-gradient-to-br from-[#0b1c3d]/90 via-[#1660eb]/60 to-[#0b1c3d]/80"></div>
+                <div class="absolute inset-0 bg-gradient-to-br from-[#071952]/92 via-[#071952]/75 to-[#0D2B7A]/85"></div>
                 <div></div>
                 <div class="relative z-10 space-y-4 my-auto">
                     <h1 class="text-3xl xl:text-4xl font-bold font-display leading-tight">
-                        Pulihkan Akses<br>Akun <span class="text-blue-300">Del Olympic</span>
+                        Pulihkan Akses<br>Akun <span class="text-[#8ACBD0]">Del Olympic</span>
                     </h1>
-                    <p class="text-blue-100/90 text-base leading-relaxed max-w-sm">
+                    <p class="text-[#EFE3CA]/90 text-base leading-relaxed max-w-sm">
                         Masukkan alamat email terdaftar Anda untuk menerima tautan pengaturan ulang kata sandi yang aman.
                     </p>
                 </div>
-                <div class="relative z-10 text-blue-200/70 text-xs">
+                <div class="relative z-10 text-[#EFE3CA]/70 text-xs">
                     © {{ date('Y') }} Del Olympic — Institut Teknologi Del
                 </div>
             </div>
@@ -43,14 +42,14 @@
             <div class="w-full max-w-[440px]">
                 <div class="mb-4">
                     <a href="{{ route('login') }}"
-                       class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-500 hover:text-blue-600 transition">
+                       class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#071952]/75 hover:text-[#071952] transition">
                         ← Kembali ke Halaman Masuk
                     </a>
                 </div>
 
-                <div class="bg-white rounded-3xl px-7 py-8 sm:px-9 sm:py-9 shadow-xl border border-slate-100">
+                <div class="bg-white rounded-3xl px-7 py-8 sm:px-9 sm:py-9 shadow-xl border border-[#8ACBD0]/45">
                     <div class="mb-6">
-                        <h2 class="text-2xl font-bold font-display text-slate-900">Lupa Kata Sandi?</h2>
+                        <h2 class="text-2xl font-bold font-display text-[#071952]">Lupa Kata Sandi?</h2>
                         <p class="mt-1.5 text-sm text-slate-500">
                             Kami akan mengirimkan tautan atur ulang kata sandi ke email akun Anda.
                         </p>

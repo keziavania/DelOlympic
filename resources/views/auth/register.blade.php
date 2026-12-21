@@ -13,32 +13,9 @@
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Poppins', 'sans-serif'],
-                    },
-                    animation: {
-                        'fade-in-up': 'fadeInUp 0.35s ease-out forwards',
-                    },
-                    keyframes: {
-                        fadeInUp: {
-                            '0%':   { opacity: '0', transform: 'translateY(12px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0)' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    @include('partials.theme-config')
 
     <style>
-        body { font-family: 'Inter', sans-serif; }
-        h1, h2, h3, .font-display { font-family: 'Poppins', sans-serif; }
-
         .bg-campus {
             background-image: url('{{ asset('images/del-campus.jpg') }}');
             background-size: cover;
@@ -46,13 +23,8 @@
             background-repeat: no-repeat;
         }
 
-        .input-field:focus {
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
-        }
-
         .register-card {
-            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.07), 0 4px 16px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 20px 50px rgba(7, 25, 82, 0.08), 0 4px 16px rgba(7, 25, 82, 0.04);
         }
 
         .role-card {
@@ -60,17 +32,12 @@
         }
         .role-card:hover {
             transform: translateY(-4px);
-            box-shadow: 0 20px 40px -10px rgba(22, 96, 235, 0.15);
-        }
-
-        .btn-loading {
-            pointer-events: none;
-            opacity: 0.8;
+            box-shadow: 0 20px 40px -10px rgba(7, 25, 82, 0.14);
         }
     </style>
 </head>
 
-<body class="min-h-screen antialiased text-slate-800 bg-[#f8fafc] selection:bg-blue-600 selection:text-white relative">
+<body class="min-h-screen antialiased text-[#071952] bg-[#FAF6EE] selection:bg-[#071952] selection:text-[#EFE3CA] relative">
 
     @php
         $initialRole = old('role', $selectedRole ?? request('role'));
@@ -88,15 +55,15 @@
     <div id="view-role-selection" class="{{ $showFormInitially ? 'hidden' : 'flex' }} min-h-screen flex-col items-center justify-center px-4 py-12 sm:px-6 lg:px-8 relative overflow-hidden">
 
         <a href="{{ url('/') }}"
-           class="fixed top-5 left-5 z-50 inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 hover:text-blue-600 text-xs sm:text-sm font-semibold shadow-md shadow-slate-900/5 border border-slate-200 transition-all transform hover:-translate-y-0.5 group">
-            <svg class="w-4 h-4 text-blue-600 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+           class="fixed top-5 left-5 z-50 inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white hover:bg-[#EBF6F7] text-[#071952] text-xs sm:text-sm font-semibold shadow-md shadow-[#071952]/5 border border-[#8ACBD0]/60 transition-all transform hover:-translate-y-0.5 group">
+            <svg class="w-4 h-4 text-[#071952] transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
             </svg>
             <span>Kembali ke Beranda</span>
         </a>
 
-        <div class="absolute -top-32 -left-32 w-96 h-96 bg-blue-100/60 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-indigo-100/50 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -top-32 -left-32 w-96 h-96 bg-[#8ACBD0]/30 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-[#EFE3CA] rounded-full blur-3xl pointer-events-none"></div>
 
         <div class="w-full max-w-4xl mx-auto relative z-10 animate-fade-in-up">
             <div class="text-center mb-10 sm:mb-12">
@@ -105,68 +72,68 @@
                          alt="Logo Del Olympic"
                          class="h-12 sm:h-14 w-auto object-contain transition-transform group-hover:scale-105">
                 </a>
-                <h1 class="text-3xl sm:text-4xl font-extrabold font-display text-slate-900 tracking-tight">
+                <h1 class="text-3xl sm:text-4xl font-extrabold font-display text-[#071952] tracking-tight">
                     Selamat Datang
                 </h1>
-                <p class="mt-2.5 text-base text-slate-500">
+                <p class="mt-2.5 text-base text-[#071952]/70">
                     Silakan pilih peran untuk melanjutkan pendaftaran
                 </p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-3xl mx-auto">
                 {{-- KARTU PESERTA --}}
-                <div class="role-card bg-white rounded-3xl p-8 sm:p-10 border border-slate-200/90 hover:border-blue-500 shadow-sm flex flex-col justify-between text-center group">
+                <div class="role-card bg-white rounded-3xl p-8 sm:p-10 border border-[#8ACBD0]/55 hover:border-[#56B6C6] shadow-sm flex flex-col justify-between text-center group">
                     <div class="flex flex-col items-center">
-                        <div class="w-20 h-20 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <div class="w-20 h-20 rounded-full bg-[#EBF6F7] text-[#071952] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                             <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                             </svg>
                         </div>
-                        <h2 class="text-2xl font-bold font-display text-slate-900 mb-2.5">Peserta</h2>
-                        <p class="text-sm text-slate-500 leading-relaxed max-w-xs mb-8">
+                        <h2 class="text-2xl font-bold font-display text-[#071952] mb-2.5">Peserta</h2>
+                        <p class="text-sm text-slate-600 leading-relaxed max-w-xs mb-8">
                             Daftar sebagai peserta untuk mengikuti olimpiade sains, matematika, kompetisi IT, dan raih prestasi membanggakan.
                         </p>
                     </div>
                     <div class="space-y-3 w-full">
                         <button type="button"
                                 onclick="selectRoleAndOpenForm('peserta')"
-                                class="w-full py-3.5 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-md shadow-blue-600/25 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2 cursor-pointer">
+                                class="w-full py-3.5 px-6 rounded-2xl bg-[#56B6C6] hover:bg-[#42A2B2] text-[#071952] font-bold text-sm shadow-sm transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2 cursor-pointer">
                             <span>Daftar sebagai Peserta</span>
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                             </svg>
                         </button>
                         <a href="{{ route('login') }}"
-                           class="w-full inline-flex items-center justify-center py-3.5 px-6 rounded-2xl bg-[#525f7f] hover:bg-[#434e6b] text-white font-semibold text-sm transition-all">
+                           class="w-full inline-flex items-center justify-center py-3.5 px-6 rounded-2xl bg-[#071952] hover:bg-[#05113A] text-white font-semibold text-sm transition-all">
                             Masuk ke Akun
                         </a>
                     </div>
                 </div>
 
                 {{-- KARTU PENYELENGGARA --}}
-                <div class="role-card bg-white rounded-3xl p-8 sm:p-10 border border-slate-200/90 hover:border-blue-500 shadow-sm flex flex-col justify-between text-center group">
+                <div class="role-card bg-white rounded-3xl p-8 sm:p-10 border border-[#8ACBD0]/55 hover:border-[#56B6C6] shadow-sm flex flex-col justify-between text-center group">
                     <div class="flex flex-col items-center">
-                        <div class="w-20 h-20 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <div class="w-20 h-20 rounded-full bg-[#EBF6F7] text-[#071952] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                             <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
                             </svg>
                         </div>
-                        <h2 class="text-2xl font-bold font-display text-slate-900 mb-2.5">Penyelenggara</h2>
-                        <p class="text-sm text-slate-500 leading-relaxed max-w-xs mb-8">
+                        <h2 class="text-2xl font-bold font-display text-[#071952] mb-2.5">Penyelenggara</h2>
+                        <p class="text-sm text-slate-600 leading-relaxed max-w-xs mb-8">
                             Daftar sebagai penyelenggara untuk membuat ajang lomba, mengelola peserta, memverifikasi data, dan mengumumkan hasil.
                         </p>
                     </div>
                     <div class="space-y-3 w-full">
                         <button type="button"
                                 onclick="selectRoleAndOpenForm('penyelenggara')"
-                                class="w-full py-3.5 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-md shadow-blue-600/25 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2 cursor-pointer">
+                                class="w-full py-3.5 px-6 rounded-2xl bg-[#56B6C6] hover:bg-[#42A2B2] text-[#071952] font-bold text-sm shadow-sm transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2 cursor-pointer">
                             <span>Daftar sebagai Penyelenggara</span>
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                             </svg>
                         </button>
                         <a href="{{ route('login') }}"
-                           class="w-full inline-flex items-center justify-center py-3.5 px-6 rounded-2xl bg-[#525f7f] hover:bg-[#434e6b] text-white font-semibold text-sm transition-all">
+                           class="w-full inline-flex items-center justify-center py-3.5 px-6 rounded-2xl bg-[#071952] hover:bg-[#05113A] text-white font-semibold text-sm transition-all">
                             Masuk ke Akun
                         </a>
                     </div>
@@ -183,35 +150,35 @@
         {{-- SISI KIRI: Foto Kampus + Branding --}}
         <div class="hidden lg:block lg:w-[42%] relative">
             <div class="sticky top-0 h-screen w-full bg-campus overflow-hidden flex flex-col justify-between p-10 xl:p-14 text-white">
-                <div class="absolute inset-0 bg-gradient-to-br from-[#0b1c3d]/90 via-[#1660eb]/55 to-[#0b1c3d]/85 pointer-events-none"></div>
+                <div class="absolute inset-0 bg-gradient-to-br from-[#071952]/92 via-[#071952]/75 to-[#0D2B7A]/85 pointer-events-none"></div>
 
                 <div></div>
 
                 <div class="relative z-10 space-y-4 my-auto">
                     <h1 class="text-3xl xl:text-4xl font-bold font-display leading-tight">
                         Mulai Langkah<br>
-                        Juaramu di <span class="text-blue-300">Del Olympic</span>
+                        Juaramu di <span class="text-[#8ACBD0]">Del Olympic</span>
                     </h1>
-                    <p class="text-blue-100/90 text-base leading-relaxed max-w-sm">
+                    <p class="text-[#EFE3CA]/90 text-base leading-relaxed max-w-sm">
                         Bergabunglah dengan ribuan talenta muda di kompetisi olimpiade akademik Institut Teknologi Del.
                     </p>
                 </div>
 
-                <div class="relative z-10 text-blue-200/75 text-xs">
+                <div class="relative z-10 text-[#EFE3CA]/70 text-xs">
                     © {{ date('Y') }} Del Olympic — Institut Teknologi Del
                 </div>
             </div>
         </div>
 
         {{-- SISI KANAN: Kartu Langkah 1 (Lega & Bersih) --}}
-        <div class="w-full lg:w-[58%] flex flex-col items-center justify-center min-h-screen bg-[#f8fafc] px-4 py-10 sm:px-8">
+        <div class="w-full lg:w-[58%] flex flex-col items-center justify-center min-h-screen bg-[#FAF6EE] px-4 py-10 sm:px-8">
             <div class="w-full max-w-[460px] animate-fade-in-up">
 
                 {{-- Tombol kembali ke pilih peran --}}
                 <div class="mb-4">
                     <button type="button"
                             onclick="showRoleSelection()"
-                            class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-500 hover:text-blue-600 transition group cursor-pointer">
+                            class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#071952]/75 hover:text-[#071952] transition group cursor-pointer">
                         <svg class="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                         </svg>
@@ -220,7 +187,7 @@
                 </div>
 
                 {{-- Card Putih Utama --}}
-                <div class="bg-white rounded-3xl px-7 py-8 sm:px-10 sm:py-10 register-card border border-slate-100">
+                <div class="bg-white rounded-3xl px-7 py-8 sm:px-10 sm:py-10 register-card border border-[#8ACBD0]/45">
 
                     {{-- Indikator 2 Langkah --}}
                     <div class="flex items-center gap-3 mb-7">

@@ -6,24 +6,24 @@
 @section('content')
     <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <h1 class="text-2xl sm:text-3xl font-bold font-display text-slate-900">Dashboard Penyelenggara</h1>
-            <p class="text-slate-500 text-sm mt-1">
-                Selamat datang kembali, <strong class="text-slate-700">{{ $user->name }}</strong>. Verifikasi berkas peserta dan kelola pengajuan lomba Anda.
+            <h1 class="text-2xl sm:text-3xl font-bold font-display text-[#071952]">Dashboard Penyelenggara</h1>
+            <p class="text-slate-600 text-sm mt-1">
+                Selamat datang kembali, <strong class="text-[#071952]">{{ $user->name }}</strong>. Verifikasi berkas peserta dan kelola pengajuan lomba Anda.
             </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5 shrink-0">
             <a href="{{ route('penyelenggara.participants.index', ['status' => 'menunggu_verifikasi']) }}"
-               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-2xs transition">
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#56B6C6] hover:bg-[#42A2B2] text-[#071952] text-xs sm:text-sm font-bold shadow-2xs transition">
                 <span>Verifikasi Peserta</span>
                 @if (($registrationStats['pending_verification'] ?? 0) > 0)
-                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white/20 text-white">
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#071952] text-[#EFE3CA]">
                         {{ $registrationStats['pending_verification'] }}
                     </span>
                 @endif
             </a>
             <a href="{{ route('penyelenggara.competitions.index') }}#form-ajukan-lomba"
-               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#EBF6F7] border border-[#8ACBD0] text-[#071952] text-xs sm:text-sm font-semibold transition">
                 <span>+ Ajukan Lomba</span>
             </a>
         </div>
@@ -32,9 +32,9 @@
     {{-- Kartu Statistik Penyelenggara --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <a href="{{ route('penyelenggara.competitions.index') }}"
-           class="bg-white rounded-2xl p-5 shadow-2xs border border-slate-200/80 hover:border-blue-300 transition block">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Lomba Saya</p>
-            <p class="text-3xl font-bold font-display text-slate-900 mt-2">{{ number_format($registrationStats['total_competitions'] ?? 0) }}</p>
+           class="bg-white rounded-2xl p-5 shadow-2xs border border-[#8ACBD0]/50 hover:border-[#56B6C6] transition block">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Lomba Saya</p>
+            <p class="text-3xl font-bold font-display text-[#071952] mt-2">{{ number_format($registrationStats['total_competitions'] ?? 0) }}</p>
             <p class="text-xs text-slate-500 mt-1">{{ number_format($registrationStats['published_competitions'] ?? 0) }} lomba terpublikasi</p>
         </a>
 

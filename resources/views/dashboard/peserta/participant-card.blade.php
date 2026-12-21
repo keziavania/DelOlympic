@@ -36,17 +36,17 @@
         </button>
     </div>
 
-    <div class="max-w-2xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden">
+    <div class="max-w-2xl mx-auto bg-white rounded-3xl border border-[#8ACBD0]/60 shadow-lg overflow-hidden">
         {{-- Card Header --}}
-        <div class="bg-gradient-to-r from-[#0b1c3d] via-blue-800 to-[#1660eb] text-white p-6 flex items-center justify-between gap-4">
+        <div class="bg-gradient-to-r from-[#071952] via-[#0E2B75] to-[#1A5B78] text-white p-6 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3.5">
                 <div class="bg-white p-2 rounded-xl">
                     <img src="{{ asset('images/logo.png') }}" alt="Del Olympic" class="h-9 w-auto">
                 </div>
                 <div>
-                    <p class="text-[11px] uppercase tracking-widest text-blue-200 font-semibold">Kartu Peserta Resmi</p>
+                    <p class="text-[11px] uppercase tracking-widest text-[#8ACBD0] font-semibold">Kartu Peserta Resmi</p>
                     <h1 class="text-lg sm:text-xl font-extrabold font-display">{{ $registration->competition->short_title }}</h1>
-                    <p class="text-xs text-blue-100">{{ $registration->competition->organizer }}</p>
+                    <p class="text-xs text-[#EFE3CA]/90">{{ $registration->competition->organizer }}</p>
                 </div>
             </div>
             <span class="px-3 py-1 rounded-full bg-emerald-500 text-white text-xs font-bold shadow-xs">
@@ -56,14 +56,14 @@
 
         {{-- Card Body --}}
         <div class="p-6 sm:p-8 space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-blue-50/70 border border-blue-100">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-[#FAF6EE] border border-[#8ACBD0]/50">
                 <div>
-                    <span class="text-[11px] uppercase tracking-wider font-semibold text-blue-600 block">Nomor Peserta / Ujian</span>
-                    <span class="text-xl font-mono font-extrabold text-slate-900 tracking-wide">{{ $registration->registration_number }}</span>
+                    <span class="text-[11px] uppercase tracking-wider font-semibold text-[#2A7F9E] block">Nomor Peserta / Ujian</span>
+                    <span class="text-xl font-mono font-extrabold text-[#071952] tracking-wide">{{ $registration->registration_number }}</span>
                 </div>
                 <div class="sm:text-right">
                     <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-500 block">Cabang / Bidang Lomba</span>
-                    <span class="text-sm font-bold text-blue-700">{{ $registration->branch ?: $registration->competition->category_label }}</span>
+                    <span class="text-sm font-bold text-[#071952]">{{ $registration->branch ?: $registration->competition->category_label }}</span>
                     @if ($registration->verified_at)
                         <span class="block text-[11px] text-emerald-700 font-medium mt-0.5">
                             Diverifikasi: {{ $registration->verified_at->translatedFormat('d M Y, H:i') }}
@@ -108,11 +108,11 @@
                 </div>
             </div>
 
-            <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="p-4 rounded-2xl bg-[#FAF6EE] border border-[#8ACBD0]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="text-xs">
-                    <span class="text-[11px] uppercase tracking-wider font-semibold text-blue-600 block">Lokasi Pelaksanaan Ujian</span>
-                    <strong class="text-sm text-slate-900 block mt-0.5">{{ $registration->competition->resolvedVenueName() }}</strong>
-                    <span class="text-slate-500 block mt-0.5">{{ $registration->competition->resolvedVenueAddress() }}</span>
+                    <span class="text-[11px] uppercase tracking-wider font-semibold text-[#2A7F9E] block">Lokasi Pelaksanaan Ujian</span>
+                    <strong class="text-sm text-[#071952] block mt-0.5">{{ $registration->competition->resolvedVenueName() }}</strong>
+                    <span class="text-slate-600 block mt-0.5">{{ $registration->competition->resolvedVenueAddress() }}</span>
                 </div>
                 <a href="{{ $registration->competition->googleMapsDirectionsUrl() }}"
                    target="_blank"
@@ -126,7 +126,7 @@
                 </a>
             </div>
 
-            <div class="p-4 rounded-xl bg-slate-900 text-slate-200 text-xs leading-relaxed">
+            <div class="p-4 rounded-xl bg-[#071952] text-[#EFE3CA] text-xs leading-relaxed">
                 <strong class="text-white block mb-1">Tata Tertib Singkat Peserta:</strong>
                 Tunjukkan kartu peserta ini saat verifikasi ruang ujian CBT atau registrasi ulang babak final di Kampus Institut Teknologi Del. Simpan nomor peserta Anda dengan baik.
             </div>

@@ -11,9 +11,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 
     <script src="https://cdn.tailwindcss.com"></script>
+    @include('partials.theme-config')
     <style>
-        body { font-family: 'Inter', sans-serif; }
-        h1, h2, h3, .font-display { font-family: 'Poppins', sans-serif; }
         .bg-campus {
             background-image: url('{{ asset('images/del-campus.jpg') }}');
             background-size: cover;
@@ -21,29 +20,29 @@
             background-repeat: no-repeat;
         }
         .verify-card {
-            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.07), 0 4px 16px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 20px 50px rgba(7, 25, 82, 0.08), 0 4px 16px rgba(7, 25, 82, 0.04);
         }
     </style>
 </head>
 
-<body class="min-h-screen antialiased text-slate-800 bg-[#f8fafc]">
+<body class="min-h-screen antialiased text-[#071952] bg-[#FAF6EE]">
     <div class="min-h-screen flex relative">
 
         {{-- SISI KIRI --}}
         <div class="hidden lg:block lg:w-[42%] relative">
             <div class="sticky top-0 h-screen w-full bg-campus overflow-hidden flex flex-col justify-between p-10 xl:p-14 text-white">
-                <div class="absolute inset-0 bg-gradient-to-br from-[#0b1c3d]/90 via-[#1660eb]/55 to-[#0b1c3d]/85 pointer-events-none"></div>
+                <div class="absolute inset-0 bg-gradient-to-br from-[#071952]/92 via-[#071952]/75 to-[#0D2B7A]/85 pointer-events-none"></div>
                 <div></div>
                 <div class="relative z-10 space-y-4 my-auto">
                     <h1 class="text-3xl xl:text-4xl font-bold font-display leading-tight">
                         Satu Langkah Lagi<br>
-                        di <span class="text-blue-300">Del Olympic</span>
+                        di <span class="text-[#8ACBD0]">Del Olympic</span>
                     </h1>
-                    <p class="text-blue-100/90 text-base leading-relaxed max-w-sm">
+                    <p class="text-[#EFE3CA]/90 text-base leading-relaxed max-w-sm">
                         Pastikan email asli Anda terverifikasi agar tidak ketinggalan jadwal lomba, kartu peserta, dan sertifikat resmi.
                     </p>
                 </div>
-                <div class="relative z-10 text-blue-200/75 text-xs">
+                <div class="relative z-10 text-[#EFE3CA]/70 text-xs">
                     © {{ date('Y') }} Del Olympic — Institut Teknologi Del
                 </div>
             </div>
@@ -52,7 +51,7 @@
         {{-- SISI KANAN --}}
         <div class="w-full lg:w-[58%] flex flex-col items-center justify-center min-h-screen px-4 py-10 sm:px-8">
             <div class="w-full max-w-[460px]">
-                <div class="bg-white rounded-3xl px-7 py-9 sm:px-10 sm:py-10 verify-card border border-slate-100 text-center">
+                <div class="bg-white rounded-3xl px-7 py-9 sm:px-10 sm:py-10 verify-card border border-[#8ACBD0]/45 text-center">
 
                     <div class="w-16 h-16 mx-auto rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-5">
                         <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">

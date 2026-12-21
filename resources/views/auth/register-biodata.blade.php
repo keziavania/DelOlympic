@@ -13,32 +13,9 @@
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Poppins', 'sans-serif'],
-                    },
-                    animation: {
-                        'fade-in-up': 'fadeInUp 0.35s ease-out forwards',
-                    },
-                    keyframes: {
-                        fadeInUp: {
-                            '0%':   { opacity: '0', transform: 'translateY(12px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0)' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    @include('partials.theme-config')
 
     <style>
-        body { font-family: 'Inter', sans-serif; }
-        h1, h2, h3, .font-display { font-family: 'Poppins', sans-serif; }
-
         .bg-campus {
             background-image: url('{{ asset('images/del-campus.jpg') }}');
             background-size: cover;
@@ -46,23 +23,13 @@
             background-repeat: no-repeat;
         }
 
-        .input-field:focus {
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
-        }
-
         .register-card {
-            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.07), 0 4px 16px rgba(15, 23, 42, 0.04);
-        }
-
-        .btn-loading {
-            pointer-events: none;
-            opacity: 0.8;
+            box-shadow: 0 20px 50px rgba(7, 25, 82, 0.08), 0 4px 16px rgba(7, 25, 82, 0.04);
         }
     </style>
 </head>
 
-<body class="min-h-screen antialiased text-slate-800 bg-[#f8fafc] selection:bg-blue-600 selection:text-white">
+<body class="min-h-screen antialiased text-[#071952] bg-[#FAF6EE] selection:bg-[#071952] selection:text-[#EFE3CA]">
 
     @php
         $role = $draft['role'] ?? 'peserta';
@@ -74,31 +41,31 @@
         {{-- SISI KIRI: Foto Kampus + Branding --}}
         <div class="hidden lg:block lg:w-[42%] relative">
             <div class="sticky top-0 h-screen w-full bg-campus overflow-hidden flex flex-col justify-between p-10 xl:p-14 text-white">
-                <div class="absolute inset-0 bg-gradient-to-br from-[#0b1c3d]/90 via-[#1660eb]/55 to-[#0b1c3d]/85 pointer-events-none"></div>
+                <div class="absolute inset-0 bg-gradient-to-br from-[#071952]/92 via-[#071952]/75 to-[#0D2B7A]/85 pointer-events-none"></div>
 
                 <div></div>
 
                 <div class="relative z-10 space-y-4 my-auto">
                     <h1 class="text-3xl xl:text-4xl font-bold font-display leading-tight">
                         Mulai Langkah<br>
-                        Juaramu di <span class="text-blue-300">Del Olympic</span>
+                        Juaramu di <span class="text-[#8ACBD0]">Del Olympic</span>
                     </h1>
-                    <p class="text-blue-100/90 text-base leading-relaxed max-w-sm">
+                    <p class="text-[#EFE3CA]/90 text-base leading-relaxed max-w-sm">
                         Bergabunglah dengan ribuan talenta muda di kompetisi olimpiade akademik Institut Teknologi Del.
                     </p>
                 </div>
 
-                <div class="relative z-10 text-blue-200/75 text-xs">
+                <div class="relative z-10 text-[#EFE3CA]/70 text-xs">
                     © {{ date('Y') }} Del Olympic — Institut Teknologi Del
                 </div>
             </div>
         </div>
 
         {{-- SISI KANAN: Kartu Langkah 2 (Lengkapi Biodata) --}}
-        <div class="w-full lg:w-[58%] flex flex-col items-center justify-center min-h-screen bg-[#f8fafc] px-4 py-10 sm:px-8">
+        <div class="w-full lg:w-[58%] flex flex-col items-center justify-center min-h-screen bg-[#FAF6EE] px-4 py-10 sm:px-8">
             <div class="w-full max-w-[500px] animate-fade-in-up">
 
-                <div class="bg-white rounded-3xl px-7 py-8 sm:px-10 sm:py-10 register-card border border-slate-100">
+                <div class="bg-white rounded-3xl px-7 py-8 sm:px-10 sm:py-10 register-card border border-[#8ACBD0]/45">
 
                     {{-- Indikator 2 Langkah --}}
                     <div class="flex items-center gap-3 mb-7">

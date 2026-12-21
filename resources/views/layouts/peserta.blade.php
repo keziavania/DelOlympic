@@ -9,37 +9,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Poppins', 'sans-serif'],
-                    },
-                    colors: {
-                        del: {
-                            primary: '#1660eb',
-                            dark: '#0b1c3d',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
-            color: #0f172a;
-        }
-        h1, h2, h3, h4, .font-display {
-            font-family: 'Poppins', sans-serif;
-        }
-    </style>
+    @include('partials.theme-config')
     @stack('styles')
 </head>
-<body class="bg-slate-50 text-slate-900 antialiased min-h-screen">
+<body class="bg-[#FAF8F3] text-[#071952] antialiased min-h-screen">
 
     @php
         $authUser = $user ?? auth()->user();
@@ -97,24 +70,26 @@
 
         {{-- Left Sidebar --}}
         <aside id="peserta-sidebar"
-               class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200/90 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+               class="fixed inset-y-0 left-0 z-50 w-64 bg-[#071952] text-white border-r border-white/10 shadow-xl flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
             <div>
                 {{-- Brand Header --}}
-                <div class="px-5 py-5 border-b border-slate-100 flex items-center justify-between">
+                <div class="px-5 py-5 border-b border-white/10 flex items-center justify-between">
                     <a href="{{ route('peserta.dashboard') }}" class="flex items-center gap-3 group">
-                        <img src="{{ asset('images/logo.png') }}"
-                             alt="Logo Del Olympic"
-                             class="h-9 w-auto object-contain transition-transform group-hover:scale-105">
+                        <div class="bg-white p-1.5 rounded-xl shadow-xs">
+                            <img src="{{ asset('images/logo.png') }}"
+                                 alt="Logo Del Olympic"
+                                 class="h-8 w-auto object-contain transition-transform group-hover:scale-105">
+                        </div>
                         <div>
-                            <div class="font-display font-bold text-slate-900 text-base leading-tight">Del Olympic</div>
-                            <span class="inline-flex items-center mt-0.5 text-[11px] font-semibold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">
+                            <div class="font-display font-bold text-white text-base leading-tight">Del Olympic</div>
+                            <span class="inline-flex items-center mt-0.5 text-[11px] font-semibold bg-[#56B6C6]/20 text-[#8ACBD0] border border-[#56B6C6]/40 px-2 py-0.5 rounded-full">
                                 Peserta
                             </span>
                         </div>
                     </a>
                     <button type="button"
                             onclick="toggleMobileSidebar()"
-                            class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                            class="lg:hidden p-1.5 rounded-lg text-white/70 hover:bg-white/10 hover:text-white"
                             aria-label="Tutup menu">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -126,8 +101,8 @@
                 <nav class="p-3.5 space-y-1.5" aria-label="Menu Dashboard Peserta">
                     @foreach ($navItems as $item)
                         <a href="{{ route($item['route']) }}"
-                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition {{ $item['active'] ? 'bg-blue-50 text-blue-700 font-semibold shadow-2xs' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
-                            <svg class="w-5 h-5 flex-shrink-0 {{ $item['active'] ? 'text-blue-600' : 'text-slate-400' }}"
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition {{ $item['active'] ? 'bg-[#56B6C6] text-[#071952] font-bold shadow-sm' : 'text-white/80 font-medium hover:bg-white/10 hover:text-white' }}">
+                            <svg class="w-5 h-5 flex-shrink-0 {{ $item['active'] ? 'text-[#071952]' : 'text-[#8ACBD0]/80' }}"
                                  fill="none"
                                  stroke="currentColor"
                                  viewBox="0 0 24 24">
@@ -140,18 +115,18 @@
             </div>
 
             {{-- Footer / Logout --}}
-            <div class="p-4 border-t border-slate-100 space-y-2">
+            <div class="p-4 border-t border-white/10 space-y-2">
                 <button type="button"
                         onclick="openWaHelpdeskModal()"
-                        class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-emerald-700 text-xs font-semibold transition cursor-pointer text-left">
+                        class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#EFE3CA]/15 hover:bg-[#EFE3CA]/25 border border-[#8ACBD0]/40 text-[#EFE3CA] text-xs font-semibold transition cursor-pointer text-left">
                     <svg class="w-4 h-4 fill-current flex-shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-1.984 1.422-.531.078-1.203.109-1.938-.125-.453-.141-1.031-.344-1.766-.656-3.094-1.328-5.109-4.469-5.266-4.672-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.312.609-.391.813-.391.203 0 .406.016.578.016.188 0 .438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.109.203-.156.344-.313.531-.156.188-.328.422-.469.563-.156.156-.313.328-.141.625.172.297.781 1.281 1.672 2.078 1.156 1.031 2.125 1.344 2.422 1.5.297.156.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.156.266.094 1.719.813 2.016.953.297.141.484.219.563.344.078.125.078.734-.172 1.438z"/>
                     </svg>
                     <span>Butuh bantuan? Hubungi nomor ini</span>
                 </button>
                 <a href="{{ route('home') }}"
-                   class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition">
-                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                   class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-medium text-white/75 hover:bg-white/10 hover:text-white transition">
+                    <svg class="w-4 h-4 text-[#8ACBD0]/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                     </svg>
                     <span>Halaman Depan</span>
@@ -159,7 +134,7 @@
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit"
-                            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50 transition cursor-pointer">
+                            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-rose-200 hover:bg-red-500/20 hover:text-white transition cursor-pointer">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                         </svg>
@@ -172,13 +147,13 @@
         {{-- Main Shell --}}
         <div class="flex-1 flex flex-col min-w-0 lg:pl-64">
             {{-- Top Navbar --}}
-            <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+            <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#8ACBD0]/45">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
                     <div class="flex items-center gap-3 flex-1 min-w-0">
                         {{-- Mobile Drawer Trigger --}}
                         <button type="button"
                                 onclick="toggleMobileSidebar()"
-                                class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition"
+                                class="lg:hidden p-2 rounded-xl text-[#071952] hover:bg-[#EBF6F7] transition"
                                 aria-label="Buka menu navigasi">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
@@ -189,7 +164,7 @@
                             @yield('topbar_left')
                         @else
                             <form action="{{ route('peserta.competitions.index') }}" method="GET" class="relative w-full max-w-md hidden sm:block">
-                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#071952]/45">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                                     </svg>
@@ -198,7 +173,7 @@
                                        name="q"
                                        value="{{ request('q') }}"
                                        placeholder="Cari lomba DMSC, POSI, Del Tech..."
-                                       class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition">
+                                       class="w-full pl-10 pr-4 py-2 bg-[#FAF8F3] border border-[#8ACBD0]/55 rounded-xl text-sm text-[#071952] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#071952] focus:ring-2 focus:ring-[#56B6C6]/25 transition">
                             </form>
                         @endif
                     </div>
@@ -209,7 +184,7 @@
                         @endphp
                         <a href="{{ $unreadNotifCount > 0 ? route('peserta.registrations.index') : route('peserta.schedule') }}"
                            title="{{ $unreadNotifCount > 0 ? $unreadNotifCount.' pembaruan status pendaftaran' : 'Jadwal & Pengumuman' }}"
-                           class="relative p-2 rounded-xl text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition">
+                           class="relative p-2 rounded-xl text-[#071952]/70 hover:text-[#071952] hover:bg-[#EBF6F7] transition">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                             </svg>
@@ -221,19 +196,19 @@
                         </a>
 
                         <a href="{{ route('peserta.profile') }}"
-                           class="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full border border-slate-200/80 hover:border-blue-300 hover:bg-blue-50/40 transition">
+                           class="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-[#FAF8F3] border border-[#8ACBD0]/55 hover:border-[#56B6C6] hover:bg-[#EFE3CA]/40 transition">
                             @if (! empty($authUser->google_avatar))
                                 <img src="{{ $authUser->google_avatar }}"
                                      alt="{{ $authUser->name }}"
                                      referrerpolicy="no-referrer"
-                                     class="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200 shadow-xs">
+                                     class="w-8 h-8 rounded-full object-cover ring-1 ring-[#8ACBD0] shadow-xs">
                             @else
-                                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-sky-500 text-white font-display font-bold text-xs flex items-center justify-center shadow-xs">
+                                <div class="w-8 h-8 rounded-full bg-[#071952] text-[#EFE3CA] font-display font-bold text-xs flex items-center justify-center shadow-xs">
                                     {{ $initials ?: 'P' }}
                                 </div>
                             @endif
                             <div class="hidden md:block text-left leading-tight">
-                                <div class="text-xs font-semibold text-slate-900 truncate max-w-[140px]">{{ $authUser->name }}</div>
+                                <div class="text-xs font-semibold text-[#071952] truncate max-w-[140px]">{{ $authUser->name }}</div>
                                 <div class="text-[11px] text-slate-500 truncate max-w-[140px]">{{ $authUser->school_name ?: 'Peserta Del Olympic' }}</div>
                             </div>
                         </a>

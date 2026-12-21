@@ -5,29 +5,29 @@
 
 @section('content')
     <div class="mb-8">
-        <h1 class="text-2xl sm:text-3xl font-bold font-display text-slate-900">Dashboard Admin</h1>
-        <p class="text-slate-500 text-sm mt-1">
-            Selamat datang kembali, <strong class="text-slate-700">{{ $user->name }}</strong>. Pantau statistik kompetisi, verifikasi penyelenggara, dan pengajuan lomba.
+        <h1 class="text-2xl sm:text-3xl font-bold font-display text-[#071952]">Dashboard Admin</h1>
+        <p class="text-slate-600 text-sm mt-1">
+            Selamat datang kembali, <strong class="text-[#071952]">{{ $user->name }}</strong>. Pantau statistik kompetisi, verifikasi penyelenggara, dan pengajuan lomba.
         </p>
     </div>
 
     {{-- Kartu Statistik Agregat --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
-        <div class="bg-white rounded-2xl p-5 shadow-2xs border border-slate-200/80">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Event Lomba</p>
-            <p class="text-3xl font-bold font-display text-slate-900 mt-2">{{ number_format($totalCompetitions) }}</p>
+        <div class="bg-white rounded-2xl p-5 shadow-2xs border border-[#8ACBD0]/50">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Event Lomba</p>
+            <p class="text-3xl font-bold font-display text-[#071952] mt-2">{{ number_format($totalCompetitions) }}</p>
             <p class="text-xs text-slate-500 mt-1">Seluruh event terdaftar</p>
         </div>
 
-        <div class="bg-white rounded-2xl p-5 shadow-2xs border border-slate-200/80">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Penyelenggara Aktif</p>
+        <div class="bg-white rounded-2xl p-5 shadow-2xs border border-[#8ACBD0]/50">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Penyelenggara Aktif</p>
             <p class="text-3xl font-bold font-display text-emerald-600 mt-2">{{ number_format($activeOrganizers) }}</p>
             <p class="text-xs text-slate-500 mt-1">Akun telah disetujui</p>
         </div>
 
-        <div class="bg-white rounded-2xl p-5 shadow-2xs border border-slate-200/80">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Peserta</p>
-            <p class="text-3xl font-bold font-display text-blue-600 mt-2">{{ number_format($totalParticipants) }}</p>
+        <div class="bg-white rounded-2xl p-5 shadow-2xs border border-[#8ACBD0]/50">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Peserta</p>
+            <p class="text-3xl font-bold font-display text-[#2A7F9E] mt-2">{{ number_format($totalParticipants) }}</p>
             <p class="text-xs text-slate-500 mt-1">{{ number_format($participatingParticipants) }} peserta ikut lomba</p>
         </div>
 
@@ -39,10 +39,10 @@
         </a>
 
         <a href="{{ route('admin.competitions.index', ['status' => 'menunggu']) }}"
-           class="bg-white rounded-2xl p-5 shadow-2xs border border-indigo-200/90 hover:border-indigo-400 transition block">
-            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Pengajuan Lomba Menunggu</p>
-            <p class="text-3xl font-bold font-display text-indigo-600 mt-2">{{ number_format($pendingCompetitionsCount) }}</p>
-            <p class="text-xs text-indigo-700/80 mt-1 font-medium">Klik untuk tinjau →</p>
+           class="bg-white rounded-2xl p-5 shadow-2xs border border-[#8ACBD0] hover:border-[#56B6C6] transition block">
+            <p class="text-xs font-semibold uppercase tracking-wider text-[#2A7F9E]">Pengajuan Lomba Menunggu</p>
+            <p class="text-3xl font-bold font-display text-[#071952] mt-2">{{ number_format($pendingCompetitionsCount) }}</p>
+            <p class="text-xs text-[#2A7F9E] mt-1 font-medium">Klik untuk tinjau →</p>
         </a>
     </div>
 

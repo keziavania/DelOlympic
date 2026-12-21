@@ -25,29 +25,29 @@
     @endif
 
     {{-- Welcome Hero Banner --}}
-    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#1660eb] via-blue-600 to-sky-500 text-white p-6 sm:p-7 shadow-md shadow-blue-600/15 mb-6">
-        <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-white/10 pointer-events-none"></div>
-        <div class="absolute right-16 -bottom-14 w-32 h-32 rounded-full bg-sky-300/20 pointer-events-none"></div>
+    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#071952] via-[#0E2B75] to-[#1A5B78] text-white p-6 sm:p-7 shadow-lg shadow-[#071952]/15 mb-6">
+        <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-[#8ACBD0]/20 pointer-events-none"></div>
+        <div class="absolute right-16 -bottom-14 w-32 h-32 rounded-full bg-[#56B6C6]/20 pointer-events-none"></div>
 
         <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <h1 class="text-xl sm:text-2xl font-extrabold font-display tracking-tight">
                     Selamat Datang, {{ $user->name }}!
                 </h1>
-                <p class="text-blue-100 text-xs sm:text-sm mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                <p class="text-[#EFE3CA]/90 text-xs sm:text-sm mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span>{{ $user->school_name ?: 'Asal sekolah belum diisi' }}</span>
                     @if ($user->grade || $user->education_level)
                         <span>•</span>
                         <span>{{ trim(($user->grade ? $user->grade.' ' : '').($user->education_level ? '('.$user->education_level.')' : '')) }}</span>
                     @endif
                     <span>•</span>
-                    <a href="{{ route('peserta.profile') }}" class="underline decoration-blue-200/80 hover:text-white font-medium">
+                    <a href="{{ route('peserta.profile') }}" class="underline decoration-[#8ACBD0] hover:text-white font-medium">
                         {{ $user->isParticipantProfileComplete() ? 'Profil Lengkap' : 'Lengkapi Profil' }}
                     </a>
                 </p>
             </div>
             <a href="{{ route('peserta.competitions.index') }}"
-               class="inline-flex items-center justify-center gap-2 bg-white hover:bg-blue-50 text-blue-700 font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm transition flex-shrink-0">
+               class="inline-flex items-center justify-center gap-2 bg-[#56B6C6] hover:bg-[#42A2B2] text-[#071952] font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm transition flex-shrink-0">
                 <span>Jelajah Lomba</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
