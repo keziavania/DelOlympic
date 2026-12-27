@@ -190,6 +190,28 @@
         .stem-bob-1 { animation: stemHeaderBob 5.2s ease-in-out infinite; }
         .stem-bob-2 { animation: stemHeaderBob 6.4s ease-in-out infinite reverse; }
 
+        /* Hero Sinematik: Gradasi Teks Hidup + Tagline Dinamis */
+        @keyframes heroKineticGrad {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .text-kinetic-light {
+            background-image: linear-gradient(90deg, #FFFFFF, #A7E3EA, #56B6C6, #EFE3CA, #FFFFFF);
+            background-size: 250% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: heroKineticGrad 6s ease-in-out infinite;
+        }
+        @keyframes heroTaglinePop {
+            0% { opacity: 0; transform: translateY(8px); filter: blur(3px); }
+            100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+        .hero-tagline-pop {
+            animation: heroTaglinePop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
         @media (prefers-reduced-motion: reduce) {
             .btn-sheen::after,
             .btn-curtain-fill::before,
@@ -205,7 +227,9 @@
             .announcement-slide-overlay,
             .badge-shimmer::after,
             .stem-bob-1,
-            .stem-bob-2 {
+            .stem-bob-2,
+            .text-kinetic-light,
+            .hero-tagline-pop {
                 transition: none !important;
                 animation: none !important;
             }
@@ -228,8 +252,11 @@
     <!-- HERO SECTION WITH FULL-WIDTH GERBANG INSTITUT TEKNOLOGI DEL PHOTO -->
     <section class="relative min-h-screen flex flex-col justify-between overflow-hidden bg-[#071952] bg-cover bg-center bg-no-repeat"
              style="background-image: url('{{ asset('images/gerbang-del.jpg') }}');">
-        <!-- Veil putih lembut khusus layar HP agar teks gelap tetap kontras di layar sempit -->
-        <div class="md:hidden absolute inset-0 bg-white/65 pointer-events-none z-10"></div>
+        <!-- Veil sinematik Deep Navy dari kiri agar teks putih & cyan menyala sementara gerbang IT Del di kanan tetap cerah -->
+        <div class="pointer-events-none absolute inset-0 z-10 md:hidden"
+             style="background: linear-gradient(180deg, rgba(7,25,82,0.55) 0%, rgba(7,25,82,0.82) 55%, rgba(7,25,82,0.72) 100%);"></div>
+        <div class="pointer-events-none hidden md:block absolute inset-0 z-10"
+             style="background: linear-gradient(95deg, rgba(7,25,82,0.88) 0%, rgba(7,25,82,0.68) 38%, rgba(7,25,82,0.22) 60%, rgba(7,25,82,0) 78%);"></div>
 
         <!-- FLOATING TOP NAVBAR: SPLIT ISLANDS (OPSI 3) -->
         <div class="relative z-30 w-full px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6">
@@ -327,50 +354,47 @@
             </div>
         </div>
 
-        <!-- HERO CONTENT: RATA KIRI DENGAN KABUT PUTIH LEMBUT -->
+        <!-- HERO CONTENT: SINEMATIK GELAP KIRI + TAGLINE HIDUP -->
         <div class="relative z-20 w-full my-auto py-12 sm:py-16">
             <div class="max-w-7xl mx-auto px-6 sm:px-14 lg:px-20">
-                <div class="relative max-w-lg lg:max-w-[540px] text-left">
-                    <!-- Kabut putih radial tanpa batas kotak agar tulisan gelap sangat jelas di atas foto -->
-                    <div class="pointer-events-none absolute -inset-x-10 -inset-y-8 blur-2xl -z-10"
-                         style="background: radial-gradient(ellipse at center, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.74) 48%, rgba(255,255,255,0.25) 74%, rgba(255,255,255,0) 100%);"></div>
-
+                <div class="relative max-w-lg lg:max-w-[540px] text-left text-white">
                     <!-- Eyebrow Badge -->
-                    <p id="hero-eyebrow" class="inline-flex items-center gap-2 text-xs sm:text-[13px] font-semibold uppercase tracking-[0.12em] text-white bg-[#071952] px-3.5 py-1.5 rounded-full mb-4 shadow-md">
-                        <svg class="w-4 h-4 text-[#EFE3CA] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
-                        </svg>
-                        <span>INSTITUT TEKNOLOGI DEL • KOMPETISI TAHUNAN</span>
+                    <p id="hero-eyebrow" class="badge-shimmer inline-flex items-center gap-2 text-xs sm:text-[13px] font-semibold uppercase tracking-[0.12em] text-[#8ACBD0] bg-white/10 backdrop-blur-md border border-[#56B6C6]/45 px-4 py-1.5 rounded-full mb-4 shadow-md">
+                        <span class="w-2 h-2 rounded-full bg-[#56B6C6] animate-pulse shrink-0"></span>
+                        <span>INSTITUT TEKNOLOGI DEL &bull; KOMPETISI TAHUNAN</span>
                     </p>
 
                     <!-- Judul Utama -->
                     <h1 id="hero-title" class="font-display tracking-tight mb-4">
-                        <span class="block text-3xl sm:text-4xl lg:text-[2.9rem] font-extrabold leading-tight text-[#071952] drop-shadow-[0_2px_10px_rgba(255,255,255,0.9)]">Selamat Datang di</span>
-                        <span class="block text-5xl sm:text-6xl lg:text-[4.5rem] font-black leading-[1.03] mt-0.5 bg-gradient-to-r from-[#071952] via-[#0B3B8C] to-[#1D8AB8] bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(255,255,255,0.85)]">Del Olympic</span>
+                        <span class="block text-3xl sm:text-4xl lg:text-[2.9rem] font-extrabold leading-tight text-white/95 drop-shadow-[0_2px_12px_rgba(7,25,82,0.45)]">Selamat Datang di</span>
+                        <span class="block text-5xl sm:text-6xl lg:text-[4.5rem] font-black leading-[1.03] mt-0.5 text-kinetic-light drop-shadow-[0_4px_18px_rgba(7,25,82,0.45)]">Del Olympic</span>
                     </h1>
 
-                    <!-- Tagline -->
-                    <p id="hero-tagline" class="text-base sm:text-xl font-extrabold uppercase tracking-wide text-[#0B4F7A] mb-3.5 drop-shadow-[0_1px_6px_rgba(255,255,255,0.9)]">
-                        SHOW YOUR SKILLS. OWN YOUR MOMENT.
-                    </p>
+                    <!-- Tagline Hidup (Berganti Kalimat Otomatis) -->
+                    <div id="hero-tagline" class="inline-flex items-center gap-2.5 bg-[#071952]/75 backdrop-blur-md border border-[#56B6C6]/45 px-4 py-2 rounded-xl mb-4 shadow-lg shadow-black/20">
+                        <span class="text-sm text-[#56B6C6] shrink-0">&#10022;</span>
+                        <span id="hero-dynamic-tagline" class="hero-tagline-pop text-sm sm:text-base font-extrabold uppercase tracking-[0.1em] text-[#EFE3CA]">
+                            SHOW YOUR SKILLS.
+                        </span>
+                    </div>
 
                     <!-- Deskripsi Singkat -->
-                    <p id="hero-description" class="text-sm sm:text-base text-[#071952] font-medium leading-relaxed max-w-lg mb-7">
+                    <p id="hero-description" class="text-sm sm:text-base text-white/90 font-medium leading-relaxed max-w-lg mb-7 drop-shadow-[0_1px_6px_rgba(7,25,82,0.5)]">
                         Ajang kompetisi sains dan teknologi tahunan terbesar di Institut Teknologi Del. Tunjukkan bakat terbaikmu dan raih momen kemenanganmu.
                     </p>
 
                     <!-- Tombol CTA Hero -->
                     <div class="flex flex-wrap items-center gap-3.5">
                         <a href="{{ $dashboardUrl }}"
-                           class="btn-sheen btn-grad-flow inline-flex items-center justify-center gap-2 rounded-full text-white font-bold text-sm px-6 py-3 shadow-lg shadow-[#1A8CAE]/30 hover:shadow-xl hover:shadow-[#56B6C6]/50 hover:-translate-y-1 hover:scale-[1.03] active:scale-95 ring-0 hover:ring-4 hover:ring-[#56B6C6]/35 group"
-                           style="background-image: linear-gradient(90deg, #0B3B8C, #1A8CAE, #56B6C6, #1A8CAE);">
+                           class="btn-sheen btn-grad-flow inline-flex items-center justify-center gap-2 rounded-full text-white font-bold text-sm px-6 py-3 shadow-lg shadow-[#56B6C6]/30 hover:shadow-xl hover:shadow-[#56B6C6]/50 hover:-translate-y-1 hover:scale-[1.03] active:scale-95 ring-0 hover:ring-4 hover:ring-[#56B6C6]/35 group"
+                           style="background-image: linear-gradient(90deg, #1A8CAE, #56B6C6, #1A8CAE, #0B3B8C);">
                             <span>{{ auth()->check() ? 'Buka Dashboard' : 'Daftar Sekarang' }}</span>
                             <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-2 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                             </svg>
                         </a>
                         <a href="#daftar-lomba"
-                           class="btn-curtain-fill inline-flex items-center justify-center gap-0 hover:gap-2 rounded-full bg-white/95 text-[#071952] hover:text-white border-2 border-[#071952] font-semibold text-sm px-6 py-3 shadow-sm hover:shadow-xl hover:shadow-[#071952]/25 hover:-translate-y-1 hover:scale-[1.03] active:scale-95 transition-all duration-300 group">
+                           class="btn-curtain-fill inline-flex items-center justify-center gap-0 hover:gap-2 rounded-full bg-white/15 backdrop-blur-md text-white hover:text-white border-2 border-white/75 hover:border-[#071952] font-semibold text-sm px-6 py-3 shadow-sm hover:shadow-xl hover:shadow-[#071952]/35 hover:-translate-y-1 hover:scale-[1.03] active:scale-95 transition-all duration-300 group">
                             <span>Jelajahi Kompetisi</span>
                             <svg class="w-0 opacity-0 group-hover:w-4 group-hover:opacity-100 transition-all duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
@@ -1525,6 +1549,31 @@
                 isVisible = true;
                 loop();
             }
+        })();
+
+        // Tagline Hero Dinamis (Berganti Kalimat Halus)
+        (function initHeroDynamicTagline() {
+            const el = document.getElementById('hero-dynamic-tagline');
+            if (!el) return;
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                el.textContent = 'SHOW YOUR SKILLS. OWN YOUR MOMENT.';
+                return;
+            }
+
+            const phrases = [
+                'SHOW YOUR SKILLS.',
+                'OWN YOUR MOMENT.',
+                'BUILD THE FUTURE.'
+            ];
+            let idx = 0;
+
+            setInterval(function () {
+                idx = (idx + 1) % phrases.length;
+                el.classList.remove('hero-tagline-pop');
+                void el.offsetWidth;
+                el.textContent = phrases[idx];
+                el.classList.add('hero-tagline-pop');
+            }, 2800);
         })();
     </script>
 </body>
