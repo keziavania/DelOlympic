@@ -162,6 +162,34 @@
             transform: translateX(0);
         }
 
+        /* Header Daftar Lomba: Shimmer Badge + Aksen STEM Melayang Lembut */
+        @keyframes badgeShimmerSlide {
+            0% { left: -120%; }
+            55%, 100% { left: 150%; }
+        }
+        .badge-shimmer {
+            position: relative;
+            overflow: hidden;
+        }
+        .badge-shimmer::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.7) 50%, transparent 100%);
+            transform: skewX(-20deg);
+            animation: badgeShimmerSlide 3.8s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes stemHeaderBob {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(5deg); }
+        }
+        .stem-bob-1 { animation: stemHeaderBob 5.2s ease-in-out infinite; }
+        .stem-bob-2 { animation: stemHeaderBob 6.4s ease-in-out infinite reverse; }
+
         @media (prefers-reduced-motion: reduce) {
             .btn-sheen::after,
             .btn-curtain-fill::before,
@@ -174,7 +202,10 @@
             .announcement-tl-item .tl-node,
             .announcement-slide-card,
             .announcement-slide-front,
-            .announcement-slide-overlay {
+            .announcement-slide-overlay,
+            .badge-shimmer::after,
+            .stem-bob-1,
+            .stem-bob-2 {
                 transition: none !important;
                 animation: none !important;
             }
@@ -361,22 +392,34 @@
         <section id="daftar-lomba" class="relative pt-14 pb-16 bg-white border-b border-[#E8DFCE]">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 
-                <!-- Header Halaman -->
-                <div class="text-center max-w-3xl mx-auto mb-10">
-                    <div class="inline-flex items-center space-x-2 bg-[#8ACBD0]/35 text-[#071952] border border-[#8ACBD0]/70 px-3.5 py-1 rounded-full text-xs font-semibold mb-3">
-                        <span class="w-2 h-2 rounded-full bg-[#071952] animate-pulse"></span>
-                        <span>Portal Resmi Kompetisi & Olimpiade Akademik</span>
+                <!-- Header Halaman (Opsi 3: Soft Halo Glow + Aksen Simbol STEM) -->
+                <div class="relative text-center max-w-2xl mx-auto mb-10 py-2">
+                    <!-- Cahaya Halo Biru-Aqua Lembut -->
+                    <div class="pointer-events-none absolute inset-x-10 -inset-y-4 rounded-full blur-2xl opacity-75"
+                         style="background: radial-gradient(ellipse at center, rgba(138, 203, 208, 0.32) 0%, rgba(232, 242, 252, 0.28) 50%, transparent 75%);"></div>
+
+                    <!-- Aksen Simbol STEM Samar Melayang -->
+                    <span class="stem-bob-1 pointer-events-none hidden sm:block absolute left-2 top-3 font-mono text-xl font-bold text-[#1A8CAE]/25 select-none" aria-hidden="true">&Sigma;</span>
+                    <span class="stem-bob-2 pointer-events-none hidden sm:block absolute left-12 bottom-2 font-mono text-xs font-bold text-[#071952]/20 select-none" aria-hidden="true">&lt;/&gt;</span>
+                    <span class="stem-bob-2 pointer-events-none hidden sm:block absolute right-4 top-2 font-mono text-xl font-bold text-[#1A8CAE]/25 select-none" aria-hidden="true">&pi;</span>
+                    <span class="stem-bob-1 pointer-events-none hidden sm:block absolute right-14 bottom-2 font-mono text-sm font-bold text-[#071952]/20 select-none" aria-hidden="true">&#9733;</span>
+
+                    <div class="relative z-10">
+                        <div class="badge-shimmer inline-flex items-center space-x-2 bg-white/90 text-[#071952] border border-[#96CBE0]/80 px-4 py-1.5 rounded-full text-xs font-semibold shadow-sm mb-3.5">
+                            <span class="w-2 h-2 rounded-full bg-[#1A8CAE] animate-pulse"></span>
+                            <span>Portal Resmi Kompetisi &amp; Olimpiade Akademik</span>
+                        </div>
+
+                        <!-- Judul Sesuai Ketentuan -->
+                        <h2 class="text-3xl sm:text-4xl font-black tracking-tight font-display mb-3 bg-gradient-to-r from-[#071952] via-[#0B3B8C] to-[#1A8CAE] bg-clip-text text-transparent">
+                            Daftar Lomba
+                        </h2>
+
+                        <!-- Deskripsi Sesuai Ketentuan -->
+                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl mx-auto" style="text-wrap: balance;">
+                            Temukan berbagai kompetisi akademik dan tunjukkan kemampuan terbaikmu melalui berbagai ajang olimpiade.
+                        </p>
                     </div>
-
-                    <!-- Judul Sesuai Ketentuan -->
-                    <h2 class="text-3xl sm:text-4xl font-extrabold text-[#071952] tracking-tight font-display mb-3">
-                        Daftar Lomba
-                    </h2>
-
-                    <!-- Deskripsi Sesuai Ketentuan -->
-                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-                        Temukan berbagai kompetisi akademik dan tunjukkan kemampuan terbaikmu melalui berbagai ajang olimpiade.
-                    </p>
                 </div>
 
                 <!-- FILTER & PENCARIAN BOX INTERAKTIF (SOFT SKY ICE + 3D TILT + GLASS-ICE DROPDOWN) -->
@@ -785,16 +828,29 @@
 
     </main>
 
-    <!-- FOOTER RESMI DEL OLYMPIC (LATAR DEEP MIDNIGHT NAVY #071952) -->
-    <footer class="bg-[#071952] text-white/80 text-sm pt-12 pb-8 border-t border-white/10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- FOOTER RESMI DEL OLYMPIC (KONSTELASI STEM INTERAKTIF + BRAND LOCKUP) -->
+    <footer id="del-footer"
+            class="relative overflow-hidden text-white/80 text-sm pt-12 pb-8 border-t border-[#56B6C6]/25"
+            style="background: radial-gradient(circle at 12% 20%, rgba(26, 140, 174, 0.22) 0%, transparent 45%), radial-gradient(circle at 88% 82%, rgba(86, 182, 198, 0.18) 0%, transparent 45%), #071952;">
+        <!-- Canvas Konstelasi STEM Interaktif -->
+        <canvas id="footer-stem-canvas" class="pointer-events-none absolute inset-0 w-full h-full z-0" aria-hidden="true"></canvas>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8 pb-8 border-b border-white/15">
                 <div class="md:col-span-2">
-                    <div class="flex items-center space-x-3 mb-4">
-                        <div class="bg-white p-1.5 rounded-xl inline-block shadow-sm">
-                            <img src="{{ asset('images/logo.png') }}" alt="Del Olympic" class="h-8 w-auto">
+                    <!-- Brand Lockup Logo Lebih Elegan -->
+                    <a href="#" class="inline-flex items-center gap-3.5 mb-4 group">
+                        <div class="bg-white/95 p-2 rounded-2xl shadow-lg shadow-[#56B6C6]/25 ring-2 ring-[#56B6C6]/40 group-hover:ring-[#8ACBD0] group-hover:-translate-y-0.5 transition-all duration-300">
+                            <img src="{{ asset('images/logo.png') }}" alt="Del Olympic" class="h-9 w-auto object-contain">
                         </div>
-                    </div>
+                        <div>
+                            <div class="text-lg font-extrabold font-display tracking-tight text-white flex items-center gap-2">
+                                <span>Del Olympic</span>
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#56B6C6]/20 text-[#8ACBD0] border border-[#56B6C6]/35">2026</span>
+                            </div>
+                            <div class="text-xs text-[#8ACBD0]/90 font-medium">Institut Teknologi Del</div>
+                        </div>
+                    </a>
                     <p class="text-xs text-[#EFE3CA]/85 leading-relaxed max-w-sm">
                         Platform resmi informasi dan pendaftaran kompetisi olimpiade akademik Institut Teknologi Del. Mendorong generasi berkarakter MarTuhan, Marroha, Marbisuk berprestasi di tingkat nasional dan global.
                     </p>
@@ -1337,6 +1393,138 @@
                     spot.style.background = 'none';
                 }
             });
+        })();
+
+        // Konstelasi Simbol STEM Interaktif di Footer (Gaya 2)
+        (function initFooterStemConstellation() {
+            const footer = document.getElementById('del-footer');
+            const canvas = document.getElementById('footer-stem-canvas');
+            if (!footer || !canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const symbols = ['∑', 'π', '</>', '{ }', '01', '∞', 'Δ', 'E=mc²', 'λ', '∫', 'f(x)', '√x', 'H₂O', '0xFF'];
+            let particles = [];
+            let width = 0;
+            let height = 0;
+            let mouse = { x: -999, y: -999 };
+            let isVisible = false;
+            let rafId = null;
+
+            function setupCanvas() {
+                const rect = footer.getBoundingClientRect();
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                width = rect.width;
+                height = rect.height;
+                canvas.width = Math.max(1, Math.floor(width * dpr));
+                canvas.height = Math.max(1, Math.floor(height * dpr));
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                const count = width < 640 ? 14 : 24;
+                particles = Array.from({ length: count }, function (_, i) {
+                    return {
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        vx: (Math.random() - 0.5) * 0.42,
+                        vy: (Math.random() - 0.5) * 0.42,
+                        sym: symbols[i % symbols.length],
+                        size: 11 + Math.floor(Math.random() * 6),
+                        alpha: 0.14 + Math.random() * 0.14
+                    };
+                });
+            }
+
+            function drawFrame(moveParticles) {
+                ctx.clearRect(0, 0, width, height);
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    if (moveParticles) {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        if (p.x < 12 || p.x > width - 24) p.vx *= -1;
+                        if (p.y < 18 || p.y > height - 12) p.vy *= -1;
+                    }
+
+                    const distM = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+                    if (distM < 130) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(138, 203, 208, ${((1 - distM / 130) * 0.34).toFixed(3)})`;
+                        ctx.lineWidth = 1;
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(mouse.x, mouse.y);
+                        ctx.stroke();
+                    }
+
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const q = particles[j];
+                        const d = Math.hypot(p.x - q.x, p.y - q.y);
+                        if (d < 115) {
+                            ctx.beginPath();
+                            ctx.strokeStyle = `rgba(86, 182, 198, ${((1 - d / 115) * 0.14).toFixed(3)})`;
+                            ctx.lineWidth = 0.8;
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(q.x, q.y);
+                            ctx.stroke();
+                        }
+                    }
+
+                    ctx.font = `600 ${p.size}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+                    ctx.fillStyle = distM < 130
+                        ? 'rgba(138, 203, 208, 0.58)'
+                        : `rgba(138, 203, 208, ${p.alpha.toFixed(2)})`;
+                    ctx.fillText(p.sym, p.x, p.y);
+                }
+            }
+
+            function loop() {
+                if (!isVisible) return;
+                drawFrame(true);
+                rafId = requestAnimationFrame(loop);
+            }
+
+            footer.addEventListener('mousemove', function (e) {
+                const r = footer.getBoundingClientRect();
+                mouse.x = e.clientX - r.left;
+                mouse.y = e.clientY - r.top;
+            });
+
+            footer.addEventListener('mouseleave', function () {
+                mouse.x = -999;
+                mouse.y = -999;
+            });
+
+            window.addEventListener('resize', function () {
+                setupCanvas();
+                if (prefersReducedMotion) drawFrame(false);
+            });
+
+            setupCanvas();
+
+            if (prefersReducedMotion) {
+                drawFrame(false);
+                return;
+            }
+
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        isVisible = entry.isIntersecting;
+                        if (isVisible) {
+                            cancelAnimationFrame(rafId);
+                            loop();
+                        } else {
+                            cancelAnimationFrame(rafId);
+                        }
+                    });
+                }, { threshold: 0.05 });
+                observer.observe(footer);
+            } else {
+                isVisible = true;
+                loop();
+            }
         })();
     </script>
 </body>
