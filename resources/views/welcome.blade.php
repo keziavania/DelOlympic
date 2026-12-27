@@ -92,11 +92,47 @@
             opacity: 1;
         }
 
+        /* Kotak Filter 3D + Dropdown Glass-Ice */
+        .filter-3d-card {
+            transform-style: preserve-3d;
+            will-change: transform;
+            transition: transform 0.25s ease-out, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+        .filter-3d-card .filter-spotlight {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        .filter-3d-card:hover .filter-spotlight {
+            opacity: 1;
+        }
+        .glass-dd {
+            transform-origin: top center;
+            opacity: 0;
+            transform: translateY(-6px) scale(0.97);
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .glass-dd.open {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+        .dd-chev {
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .dd-chev.open {
+            transform: rotate(180deg);
+        }
+
         @media (prefers-reduced-motion: reduce) {
             .btn-sheen::after,
             .btn-curtain-fill::before,
             .card-banner-sheen::after,
             .competition-card-3d,
+            .filter-3d-card,
+            .glass-dd,
+            .dd-chev,
             .btn-grad-flow {
                 transition: none !important;
                 animation: none !important;
@@ -302,27 +338,35 @@
                     </p>
                 </div>
 
-                <!-- FILTER & PENCARIAN BOX INTERAKTIF -->
-                <div id="filter-section" class="bg-white border border-[#8ACBD0]/60 rounded-2xl p-4 sm:p-6 shadow-md shadow-[#071952]/5 mb-10">
-                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                <!-- FILTER & PENCARIAN BOX INTERAKTIF (SOFT SKY ICE + 3D TILT + GLASS-ICE DROPDOWN) -->
+                <div id="filter-section"
+                     class="filter-3d-card relative z-20 border border-[#96CBE0]/80 hover:border-[#56B6C6] rounded-2xl p-4 sm:p-6 shadow-md shadow-[#071952]/8 hover:shadow-xl hover:shadow-[#1A8CAE]/20 mb-10"
+                     style="background: linear-gradient(135deg, #E8F2FC 0%, #F3F8FD 52%, #E6F5F8 100%);">
+                    <!-- Spotlight Glow Layer (terklip rapi di dalam sudut rounded tanpa memotong dropdown) -->
+                    <div class="pointer-events-none absolute inset-0 rounded-2xl overflow-hidden z-0">
+                        <div id="filter-spotlight" class="filter-spotlight absolute inset-0"></div>
+                    </div>
+
+                    <div class="relative z-20 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
                         <!-- Kolom Pencarian Lomba -->
                         <div class="md:col-span-5 relative">
                             <label for="search-input" class="block text-xs font-semibold text-[#071952] mb-1.5">Pencarian Lomba</label>
-                            <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#071952]/45">
+                            <div class="relative group">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#1A8CAE]/75 group-focus-within:text-[#071952] group-focus-within:scale-110 transition-all duration-200">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                                 </div>
-                                <input 
-                                    type="text" 
-                                    id="search-input" 
-                                    placeholder="Cari DMSC, POSI, Del Tech, atau topik..." 
-                                    class="w-full pl-10 pr-10 py-2.5 bg-[#FAF8F3] border border-[#8ACBD0]/50 rounded-xl text-sm placeholder-slate-400 text-[#071952] focus:outline-none focus:border-[#071952] focus:bg-white focus:ring-2 focus:ring-[#56B6C6]/25 transition"
+                                <input
+                                    type="text"
+                                    id="search-input"
+                                    placeholder="Cari DMSC, POSI, Del Tech, atau topik..."
+                                    class="w-full pl-10 pr-10 py-2.5 bg-white/95 hover:bg-white border border-[#96CBE0]/80 hover:border-[#56B6C6] rounded-xl text-sm placeholder-slate-400 text-[#071952] shadow-2xs focus:outline-none focus:border-[#1A8CAE] focus:bg-white focus:ring-4 focus:ring-[#56B6C6]/25 transition-all duration-200"
                                     onkeyup="applyFilters()"
                                 >
-                                <button 
-                                    id="clear-search-btn" 
-                                    onclick="clearSearch()" 
-                                    class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-[#071952]"
+                                <button
+                                    type="button"
+                                    id="clear-search-btn"
+                                    onclick="clearSearch()"
+                                    class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-[#071952] cursor-pointer"
                                     title="Bersihkan pencarian"
                                 >
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -330,67 +374,109 @@
                             </div>
                         </div>
 
-                        <!-- Filter Kategori Kompetisi -->
-                        <div class="md:col-span-3">
-                            <label for="filter-category" class="block text-xs font-semibold text-[#071952] mb-1.5">Kategori Kompetisi</label>
-                            <div class="relative">
-                                <select 
-                                    id="filter-category" 
-                                    class="w-full py-2.5 px-3 bg-[#FAF8F3] border border-[#8ACBD0]/50 rounded-xl text-sm text-[#071952] focus:outline-none focus:border-[#071952] focus:bg-white focus:ring-2 focus:ring-[#56B6C6]/25 transition cursor-pointer appearance-none"
-                                    onchange="applyFilters()"
-                                >
-                                    <option value="all">Semua Kategori</option>
-                                    @foreach ($categories ?? [] as $catKey => $catLabel)
-                                        <option value="{{ $catKey }}">{{ $catLabel }}</option>
-                                    @endforeach
-                                </select>
-                                <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-[#071952]/50">
-                                    <svg class="w-4 h-4 fill-none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                                </div>
+                        <!-- Filter Kategori Kompetisi (Custom Glass-Ice Dropdown) -->
+                        <div class="md:col-span-3 relative filter-dd-wrapper">
+                            <label class="block text-xs font-semibold text-[#071952] mb-1.5">Kategori Kompetisi</label>
+                            <input type="hidden" id="filter-category" value="all">
+                            <button type="button"
+                                    id="filter-category-trigger"
+                                    onclick="toggleGlassDropdown('filter-category-menu', 'filter-category-chev')"
+                                    class="w-full flex items-center justify-between gap-2 py-2.5 px-3.5 bg-white/95 hover:bg-white border border-[#96CBE0]/80 hover:border-[#56B6C6] rounded-xl text-sm font-medium text-[#071952] shadow-2xs hover:-translate-y-0.5 focus:outline-none focus:border-[#1A8CAE] focus:ring-4 focus:ring-[#56B6C6]/25 transition-all duration-200 cursor-pointer"
+                                    aria-haspopup="listbox"
+                                    aria-expanded="false">
+                                <span id="filter-category-label" class="truncate">Semua Kategori</span>
+                                <svg id="filter-category-chev" class="dd-chev w-4 h-4 text-[#1A8CAE] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div id="filter-category-menu"
+                                 role="listbox"
+                                 class="glass-dd absolute left-0 right-0 mt-2 bg-white/95 backdrop-blur-md rounded-xl shadow-xl shadow-[#071952]/15 border border-[#96CBE0]/80 ring-1 ring-white/80 p-1.5 z-50 space-y-0.5 text-sm">
+                                <button type="button"
+                                        data-value="all"
+                                        data-label="Semua Kategori"
+                                        onclick="selectGlassCategory('all', 'Semua Kategori')"
+                                        class="cat-dd-opt w-full flex items-center justify-between px-3 py-2 rounded-lg bg-[#EAF4FC] text-[#071952] font-semibold transition cursor-pointer">
+                                    <span class="truncate">Semua Kategori</span>
+                                    <span class="dd-chk text-[#1A8CAE] font-bold">&#10003;</span>
+                                </button>
+                                @foreach ($categories ?? [] as $catKey => $catLabel)
+                                    <button type="button"
+                                            data-value="{{ $catKey }}"
+                                            data-label="{{ $catLabel }}"
+                                            onclick="selectGlassCategory(@js($catKey), @js($catLabel))"
+                                            class="cat-dd-opt w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-[#EAF4FC] text-[#071952] transition cursor-pointer">
+                                        <span class="truncate">{{ $catLabel }}</span>
+                                        <span class="dd-chk hidden text-[#1A8CAE] font-bold">&#10003;</span>
+                                    </button>
+                                @endforeach
                             </div>
                         </div>
 
-                        <!-- Filter Status Pendaftaran -->
-                        <div class="md:col-span-3">
-                            <label for="filter-status" class="block text-xs font-semibold text-[#071952] mb-1.5">Status Pendaftaran</label>
-                            <div class="relative">
-                                <select 
-                                    id="filter-status" 
-                                    class="w-full py-2.5 px-3 bg-[#FAF8F3] border border-[#8ACBD0]/50 rounded-xl text-sm text-[#071952] focus:outline-none focus:border-[#071952] focus:bg-white focus:ring-2 focus:ring-[#56B6C6]/25 transition cursor-pointer appearance-none"
-                                    onchange="applyFilters()"
-                                >
-                                    <option value="all">Semua Status</option>
-                                    <option value="buka">Pendaftaran Dibuka</option>
-                                    <option value="segera">Segera Dibuka</option>
-                                    <option value="tutup">Ditutup</option>
-                                </select>
-                                <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-[#071952]/50">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                                </div>
+                        <!-- Filter Status Pendaftaran (Custom Glass-Ice Dropdown + Titik Status) -->
+                        <div class="md:col-span-3 relative filter-dd-wrapper">
+                            <label class="block text-xs font-semibold text-[#071952] mb-1.5">Status Pendaftaran</label>
+                            <input type="hidden" id="filter-status" value="all">
+                            <button type="button"
+                                    id="filter-status-trigger"
+                                    onclick="toggleGlassDropdown('filter-status-menu', 'filter-status-chev')"
+                                    class="w-full flex items-center justify-between gap-2 py-2.5 px-3.5 bg-white/95 hover:bg-white border border-[#96CBE0]/80 hover:border-[#56B6C6] rounded-xl text-sm font-medium text-[#071952] shadow-2xs hover:-translate-y-0.5 focus:outline-none focus:border-[#1A8CAE] focus:ring-4 focus:ring-[#56B6C6]/25 transition-all duration-200 cursor-pointer"
+                                    aria-haspopup="listbox"
+                                    aria-expanded="false">
+                                <span id="filter-status-label" class="inline-flex items-center gap-2 truncate">
+                                    <span class="w-2 h-2 rounded-full bg-[#1A8CAE] shrink-0"></span>
+                                    <span class="truncate">Semua Status</span>
+                                </span>
+                                <svg id="filter-status-chev" class="dd-chev w-4 h-4 text-[#1A8CAE] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div id="filter-status-menu"
+                                 role="listbox"
+                                 class="glass-dd absolute left-0 right-0 mt-2 bg-white/95 backdrop-blur-md rounded-xl shadow-xl shadow-[#071952]/15 border border-[#96CBE0]/80 ring-1 ring-white/80 p-1.5 z-50 space-y-0.5 text-sm">
+                                <button type="button" data-value="all" onclick="selectGlassStatus('all', 'Semua Status', 'bg-[#1A8CAE]')"
+                                        class="st-dd-opt w-full flex items-center justify-between px-3 py-2 rounded-lg bg-[#EAF4FC] text-[#071952] font-semibold transition cursor-pointer">
+                                    <span class="inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#1A8CAE]"></span>Semua Status</span>
+                                    <span class="dd-chk text-[#1A8CAE] font-bold">&#10003;</span>
+                                </button>
+                                <button type="button" data-value="buka" onclick="selectGlassStatus('buka', 'Pendaftaran Dibuka', 'bg-emerald-500')"
+                                        class="st-dd-opt w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-emerald-50 text-[#071952] transition cursor-pointer">
+                                    <span class="inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Pendaftaran Dibuka</span>
+                                    <span class="dd-chk hidden text-emerald-600 font-bold">&#10003;</span>
+                                </button>
+                                <button type="button" data-value="segera" onclick="selectGlassStatus('segera', 'Segera Dibuka', 'bg-amber-500')"
+                                        class="st-dd-opt w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-amber-50 text-[#071952] transition cursor-pointer">
+                                    <span class="inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Segera Dibuka</span>
+                                    <span class="dd-chk hidden text-amber-600 font-bold">&#10003;</span>
+                                </button>
+                                <button type="button" data-value="tutup" onclick="selectGlassStatus('tutup', 'Ditutup', 'bg-slate-400')"
+                                        class="st-dd-opt w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-slate-100 text-[#071952] transition cursor-pointer">
+                                    <span class="inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-slate-400"></span>Ditutup</span>
+                                    <span class="dd-chk hidden text-slate-500 font-bold">&#10003;</span>
+                                </button>
                             </div>
                         </div>
 
-                        <!-- Reset Button -->
-                        <div class="md:col-span-1 pt-6 md:pt-5">
-                            <button 
-                                onclick="resetAllFilters()" 
+                        <!-- Reset Button (Gradasi + Sheen + Putar) -->
+                        <div class="md:col-span-1">
+                            <button
+                                type="button"
+                                onclick="resetAllFilters()"
                                 title="Reset Filter"
-                                class="w-full py-2.5 bg-[#56B6C6] hover:bg-[#42A2B2] text-[#071952] font-bold rounded-xl flex items-center justify-center transition cursor-pointer"
+                                aria-label="Reset Filter"
+                                class="btn-sheen btn-grad-flow w-full py-2.5 text-white font-bold rounded-xl flex items-center justify-center shadow-md shadow-[#1A8CAE]/30 hover:shadow-lg hover:shadow-[#56B6C6]/45 hover:-translate-y-0.5 hover:scale-[1.03] active:scale-95 transition-all duration-300 group cursor-pointer"
+                                style="background-image: linear-gradient(90deg, #0B3B8C, #1A8CAE, #56B6C6, #1A8CAE);"
                             >
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                <svg class="w-4 h-4 transition-transform duration-500 group-hover:-rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                             </button>
                         </div>
                     </div>
 
                     <!-- Informasi Jumlah Lomba Yang Tersedia -->
-                    <div class="mt-4 pt-4 border-t border-[#EBF6F7] flex flex-wrap items-center justify-between text-xs sm:text-sm text-slate-600">
+                    <div class="relative z-10 mt-4 pt-4 border-t border-[#96CBE0]/45 flex flex-wrap items-center justify-between text-xs sm:text-sm text-slate-600">
                         <div class="flex items-center space-x-2">
                             <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
                             <span id="competition-count-info" class="font-medium text-slate-700">
                                 Menampilkan <strong class="text-[#071952]" id="current-count">{{ ($competitions ?? collect())->count() }}</strong> dari {{ ($competitions ?? collect())->count() }} kompetisi yang tersedia
                             </span>
                         </div>
-                        <div class="mt-2 sm:mt-0 text-slate-400 text-xs">
+                        <div class="mt-2 sm:mt-0 text-slate-500/80 text-xs">
                             * Seluruh data perlombaan resmi terverifikasi panitia Del Olympic
                         </div>
                     </div>
@@ -844,16 +930,85 @@
             document.getElementById('search-input').focus();
         }
 
+        let glassDropdownOpen = false;
+
+        function closeGlassDropdowns() {
+            glassDropdownOpen = false;
+            document.querySelectorAll('.glass-dd').forEach(menu => menu.classList.remove('open'));
+            document.querySelectorAll('.dd-chev').forEach(chev => chev.classList.remove('open'));
+            document.querySelectorAll('#filter-category-trigger, #filter-status-trigger').forEach(btn => {
+                btn.setAttribute('aria-expanded', 'false');
+            });
+        }
+
+        function toggleGlassDropdown(menuId, chevId) {
+            const menu = document.getElementById(menuId);
+            const chev = document.getElementById(chevId);
+            if (!menu || !chev) return;
+            const isOpen = menu.classList.contains('open');
+            closeGlassDropdowns();
+            if (!isOpen) {
+                glassDropdownOpen = true;
+                menu.classList.add('open');
+                chev.classList.add('open');
+                const triggerId = menuId.replace('-menu', '-trigger');
+                const trigger = document.getElementById(triggerId);
+                if (trigger) trigger.setAttribute('aria-expanded', 'true');
+                const filterBox = document.getElementById('filter-section');
+                if (filterBox) filterBox.style.transform = 'translateY(-3px)';
+            }
+        }
+
+        function selectGlassCategory(value, label, shouldFilter = true) {
+            const input = document.getElementById('filter-category');
+            const labelEl = document.getElementById('filter-category-label');
+            if (input) input.value = value;
+            if (labelEl) labelEl.textContent = label;
+
+            document.querySelectorAll('.cat-dd-opt').forEach(opt => {
+                const isSelected = opt.getAttribute('data-value') === value;
+                opt.classList.toggle('bg-[#EAF4FC]', isSelected);
+                opt.classList.toggle('font-semibold', isSelected);
+                const chk = opt.querySelector('.dd-chk');
+                if (chk) chk.classList.toggle('hidden', !isSelected);
+            });
+
+            closeGlassDropdowns();
+            if (shouldFilter) applyFilters();
+        }
+
+        function selectGlassStatus(value, label, dotClass, shouldFilter = true) {
+            const input = document.getElementById('filter-status');
+            const labelEl = document.getElementById('filter-status-label');
+            if (input) input.value = value;
+            if (labelEl) {
+                labelEl.innerHTML = `<span class="w-2 h-2 rounded-full ${dotClass} shrink-0"></span><span class="truncate">${escapeHtml(label)}</span>`;
+            }
+
+            document.querySelectorAll('.st-dd-opt').forEach(opt => {
+                const isSelected = opt.getAttribute('data-value') === value;
+                opt.classList.toggle('bg-[#EAF4FC]', isSelected);
+                opt.classList.toggle('font-semibold', isSelected);
+                const chk = opt.querySelector('.dd-chk');
+                if (chk) chk.classList.toggle('hidden', !isSelected);
+            });
+
+            closeGlassDropdowns();
+            if (shouldFilter) applyFilters();
+        }
+
         function resetAllFilters() {
             document.getElementById('search-input').value = '';
-            document.getElementById('filter-category').value = 'all';
-            document.getElementById('filter-status').value = 'all';
+            selectGlassCategory('all', 'Semua Kategori', false);
+            selectGlassStatus('all', 'Semua Status', 'bg-[#1A8CAE]', false);
             applyFilters();
         }
 
         function quickSelectCategory(cat) {
-            document.getElementById('filter-category').value = cat;
-            applyFilters();
+            const matchedOpt = Array.from(document.querySelectorAll('.cat-dd-opt'))
+                .find(opt => opt.getAttribute('data-value') === cat);
+            const label = matchedOpt ? (matchedOpt.getAttribute('data-label') || 'Semua Kategori') : 'Semua Kategori';
+            selectGlassCategory(cat, label, true);
             const filterSec = document.getElementById('daftar-lomba');
             if (filterSec) {
                 filterSec.scrollIntoView({ behavior: 'smooth' });
@@ -1041,6 +1196,55 @@
             });
             window.addEventListener('load', function () {
                 movePill(activeLink);
+            });
+        })();
+
+        // Efek 3D Tilt & Spotlight + Tutup Dropdown Glass-Ice untuk Kotak Filter
+        (function initFilterSection3D() {
+            document.addEventListener('click', function (e) {
+                if (!e.target.closest('.filter-dd-wrapper')) {
+                    closeGlassDropdowns();
+                }
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    closeGlassDropdowns();
+                }
+            });
+
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const supportsHover = window.matchMedia('(hover: hover)').matches;
+            const box = document.getElementById('filter-section');
+            const spot = document.getElementById('filter-spotlight');
+            if (!box || prefersReducedMotion || !supportsHover) return;
+
+            box.addEventListener('mousemove', function (e) {
+                if (glassDropdownOpen || (document.activeElement && document.activeElement.id === 'search-input')) {
+                    box.style.transform = 'translateY(-3px)';
+                    return;
+                }
+                const rect = box.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const cx = rect.width / 2;
+                const cy = rect.height / 2;
+                const rx = ((y - cy) / cy) * -2.2;
+                const ry = ((x - cx) / cx) * 2.2;
+
+                box.style.transform = `perspective(1100px) translateY(-4px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+                if (spot) {
+                    spot.style.background = `radial-gradient(340px circle at ${x}px ${y}px, rgba(255, 255, 255, 0.55), transparent 70%)`;
+                }
+            });
+
+            box.addEventListener('mouseleave', function () {
+                if (!glassDropdownOpen) {
+                    box.style.transform = '';
+                }
+                if (spot) {
+                    spot.style.background = 'none';
+                }
             });
         })();
     </script>
