@@ -125,6 +125,43 @@
             transform: rotate(180deg);
         }
 
+        /* Pengumuman & Timeline: Geser Samping (Drawer Cerah Soft Sky-Aqua) */
+        .announcement-tl-item .tl-node {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+        }
+        .announcement-tl-item:hover .tl-node,
+        .announcement-tl-item.is-open .tl-node {
+            transform: scale(1.3);
+            box-shadow: 0 0 0 6px rgba(86, 182, 198, 0.28);
+        }
+        .announcement-slide-card {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+        .announcement-tl-item:hover .announcement-slide-card,
+        .announcement-tl-item.is-open .announcement-slide-card {
+            transform: translateX(4px) translateY(-2px);
+        }
+        .announcement-slide-front {
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+        }
+        .announcement-tl-item:hover .announcement-slide-front,
+        .announcement-tl-item.is-open .announcement-slide-front {
+            transform: translateX(-28px);
+            opacity: 0.12;
+        }
+        .announcement-slide-overlay {
+            position: absolute;
+            inset: 0;
+            transform: translateX(102%);
+            transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .announcement-tl-item:hover .announcement-slide-overlay,
+        .announcement-tl-item.is-open .announcement-slide-overlay {
+            transform: translateX(0);
+        }
+
         @media (prefers-reduced-motion: reduce) {
             .btn-sheen::after,
             .btn-curtain-fill::before,
@@ -133,7 +170,11 @@
             .filter-3d-card,
             .glass-dd,
             .dd-chev,
-            .btn-grad-flow {
+            .btn-grad-flow,
+            .announcement-tl-item .tl-node,
+            .announcement-slide-card,
+            .announcement-slide-front,
+            .announcement-slide-overlay {
                 transition: none !important;
                 animation: none !important;
             }
@@ -641,51 +682,101 @@
             </div>
         </section>
 
-        <!-- SECTION PENGUMUMAN & TIMELINE (LATAR BIRU LAUT #56B6C6) -->
-        <section id="pengumuman" class="py-16 bg-[#56B6C6] border-b border-[#42A2B2]">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- SECTION PENGUMUMAN & TIMELINE (SOFT SKY-AQUA + DRAWER GESER SAMPING) -->
+        <section id="pengumuman" class="py-16 border-b border-[#96CBE0]/60"
+                 style="background: linear-gradient(160deg, #E7F4FA 0%, #D9EFF6 50%, #CCE9F2 100%);">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center max-w-2xl mx-auto mb-12">
-                    <span class="text-xs font-bold uppercase tracking-wider text-[#071952] bg-white/80 px-3 py-1 rounded-full border border-white">Informasi Resmi</span>
-                    <h2 class="text-3xl font-extrabold font-display text-[#071952] mt-2">Pengumuman & Timeline Penting</h2>
-                    <p class="text-sm text-[#071952]/90 font-medium mt-2">Perhatikan jadwal tahapan kompetisi agar tidak terlewat tanggal penting.</p>
+                    <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#071952] bg-white/85 backdrop-blur-xs px-3.5 py-1 rounded-full border border-white shadow-2xs">
+                        <span class="w-2 h-2 rounded-full bg-[#1A8CAE] animate-pulse"></span>
+                        <span>Informasi Resmi</span>
+                    </span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold font-display text-[#071952] mt-3">Pengumuman &amp; Timeline Penting</h2>
+                    <p class="text-sm text-[#071952]/80 font-medium mt-2">Arahkan kursor (atau ketuk di HP) pada tiap pengumuman untuk membuka narasi lengkapnya.</p>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="space-y-4 relative pl-7 sm:pl-9 before:content-[''] before:absolute before:left-2.5 sm:before:left-3.5 before:top-4 before:bottom-4 before:w-0.5 before:bg-gradient-to-b before:from-[#071952] before:via-[#1A8CAE] before:to-[#8ACBD0]">
                     @forelse ($announcements ?? [] as $announcement)
                         @php
                             $badgeClass = match ($announcement->category) {
-                                'penting' => 'text-red-800 bg-red-100/90',
-                                'jadwal' => 'text-[#071952] bg-[#8ACBD0]/35',
-                                'hasil' => 'text-amber-800 bg-amber-100/90',
-                                default => 'text-[#071952] bg-[#8ACBD0]/35',
+                                'penting' => 'text-rose-700 bg-rose-50 border border-rose-200/80',
+                                'jadwal' => 'text-[#0B4F7A] bg-[#E8F4FC] border border-[#96CBE0]/80',
+                                'hasil' => 'text-amber-800 bg-amber-50 border border-amber-200/80',
+                                default => 'text-[#116E69] bg-[#E6F6F5] border border-[#8ACBD0]/80',
+                            };
+                            $nodeColor = match ($announcement->category) {
+                                'penting' => 'bg-rose-500',
+                                'jadwal' => 'bg-[#1A8CAE]',
+                                'hasil' => 'bg-amber-500',
+                                default => 'bg-emerald-500',
                             };
                         @endphp
-                        <div class="bg-white rounded-2xl p-6 border border-white/80 border-l-4 border-l-[#071952] hover:shadow-lg transition flex flex-col justify-between shadow-md shadow-[#071952]/10">
-                            <div>
-                                <div class="flex flex-wrap items-center gap-2 mb-3">
-                                    <span class="text-xs font-semibold {{ $badgeClass }} inline-block px-2.5 py-1 rounded-md">
-                                        {{ $announcement->categoryLabel() }}
-                                    </span>
-                                    @if ($announcement->competition)
-                                        <span class="text-[11px] font-semibold text-slate-500">
-                                            {{ $announcement->competition->short_title }}
+                        <div class="announcement-tl-item relative" onclick="this.classList.toggle('is-open')">
+                            <span class="tl-node absolute -left-7 sm:-left-9 top-6 w-3.5 h-3.5 rounded-full {{ $nodeColor }} ring-4 ring-white shadow-xs"></span>
+
+                            <article class="announcement-slide-card bg-white/95 rounded-2xl p-5 sm:p-6 border border-[#96CBE0]/75 hover:border-[#1A8CAE] shadow-md shadow-[#071952]/8 hover:shadow-xl hover:shadow-[#1A8CAE]/20 min-h-[116px] flex items-center cursor-pointer">
+                                <!-- Sisi Depan: Judul, Badge & Tanggal -->
+                                <div class="announcement-slide-front w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                                            <span class="text-xs font-semibold {{ $badgeClass }} inline-block px-2.5 py-0.5 rounded-full">
+                                                {{ $announcement->categoryLabel() }}
+                                            </span>
+                                            @if ($announcement->competition)
+                                                <span class="text-xs font-semibold text-[#1A8CAE]">
+                                                    {{ $announcement->competition->short_title }}
+                                                </span>
+                                            @endif
+                                        </div>
+                                        <h4 class="text-base font-bold font-display text-[#071952] leading-snug">
+                                            {{ $announcement->title }}
+                                        </h4>
+                                    </div>
+
+                                    <div class="flex items-center gap-2.5 shrink-0">
+                                        @if ($announcement->published_at)
+                                            <span class="text-xs font-medium text-slate-500 bg-[#EEF6FB] border border-[#96CBE0]/45 px-3 py-1 rounded-lg">
+                                                {{ $announcement->published_at->translatedFormat('d M Y') }}
+                                            </span>
+                                        @endif
+                                        <span class="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#E8F4FC] text-[#1A8CAE]">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                                         </span>
-                                    @endif
+                                    </div>
                                 </div>
-                                <h4 class="font-bold text-[#071952] mb-2">{{ $announcement->title }}</h4>
-                                <p class="text-xs text-slate-600 leading-relaxed">{{ $announcement->body }}</p>
-                            </div>
-                            @if ($announcement->published_at)
-                                <p class="text-[11px] text-slate-500 mt-4 pt-3 border-t border-[#EBF6F7]">
-                                    Dipublikasikan {{ $announcement->published_at->translatedFormat('d M Y') }}
-                                </p>
-                            @endif
+
+                                <!-- Sisi Geser Samping (Drawer Cerah Soft Sky-Aqua, Bukan Biru Tua) -->
+                                <div class="announcement-slide-overlay rounded-2xl px-5 sm:px-6 py-4 border-l-4 border-l-[#1A8CAE] flex flex-col justify-center"
+                                     style="background: linear-gradient(120deg, #E3F3FB 0%, #F2FAFD 55%, #DCF3F6 100%);">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs font-bold uppercase tracking-wider text-[#1A8CAE]">
+                                                {{ $announcement->categoryLabel() }}
+                                            </span>
+                                            @if ($announcement->competition)
+                                                <span class="text-xs font-semibold text-[#071952]/70">&bull; {{ $announcement->competition->short_title }}</span>
+                                            @endif
+                                        </div>
+                                        @if ($announcement->published_at)
+                                            <span class="text-xs font-medium text-[#071952]/60">
+                                                {{ $announcement->published_at->translatedFormat('d M Y') }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <p class="text-xs sm:text-sm text-[#071952] font-medium leading-relaxed">
+                                        {{ $announcement->body }}
+                                    </p>
+                                </div>
+                            </article>
                         </div>
                     @empty
-                        <div class="bg-white rounded-2xl p-6 border border-white/80 border-l-4 border-l-[#071952] shadow-md shadow-[#071952]/10">
-                            <div class="text-xs font-semibold text-[#071952] bg-[#8ACBD0]/35 inline-block px-2.5 py-1 rounded-md mb-3">Informasi Umum</div>
-                            <h4 class="font-bold text-[#071952] mb-2">Pendaftaran &amp; Verifikasi Berkas</h4>
-                            <p class="text-xs text-slate-600 leading-relaxed">Lengkapi biodata peserta, unggah berkas persyaratan, dan pantau status verifikasi melalui dashboard akun.</p>
+                        <div class="announcement-tl-item relative">
+                            <span class="tl-node absolute -left-7 sm:-left-9 top-6 w-3.5 h-3.5 rounded-full bg-[#1A8CAE] ring-4 ring-white shadow-xs"></span>
+                            <div class="bg-white/95 rounded-2xl p-6 border border-[#96CBE0]/75 shadow-md shadow-[#071952]/8">
+                                <div class="text-xs font-semibold text-[#071952] bg-[#E8F4FC] inline-block px-2.5 py-0.5 rounded-full mb-2">Informasi Umum</div>
+                                <h4 class="font-bold text-[#071952] mb-1.5">Pendaftaran &amp; Verifikasi Berkas</h4>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Lengkapi biodata peserta, unggah berkas persyaratan, dan pantau status verifikasi melalui dashboard akun.</p>
+                            </div>
                         </div>
                     @endforelse
                 </div>
