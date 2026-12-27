@@ -13,6 +13,96 @@
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     @include('partials.theme-config')
+    <style>
+        /* Animasi Hover Dinamis & 3D (Gaya B) */
+        .btn-sheen {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-sheen::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
+            transform: skewX(-22deg);
+            transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+        .btn-sheen:hover::after {
+            left: 140%;
+        }
+
+        .btn-grad-flow {
+            background-size: 200% 200%;
+            background-position: 0% 50%;
+            transition: background-position 0.5s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+        }
+        .btn-grad-flow:hover {
+            background-position: 100% 50%;
+        }
+
+        .btn-curtain-fill {
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        .btn-curtain-fill::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: #071952;
+            transform: translateY(100%);
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: -1;
+        }
+        .btn-curtain-fill:hover::before {
+            transform: translateY(0);
+        }
+
+        .card-banner-sheen::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -130%;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(115deg, transparent 0%, rgba(255, 255, 255, 0.22) 50%, transparent 100%);
+            transform: skewX(-20deg);
+            transition: left 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+            z-index: 15;
+        }
+        .competition-card-3d:hover .card-banner-sheen::after {
+            left: 150%;
+        }
+
+        .competition-card-3d {
+            transform-style: preserve-3d;
+            will-change: transform;
+            transition: transform 0.25s ease-out, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+        .competition-card-3d .card-spotlight {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .competition-card-3d:hover .card-spotlight {
+            opacity: 1;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .btn-sheen::after,
+            .btn-curtain-fill::before,
+            .card-banner-sheen::after,
+            .competition-card-3d,
+            .btn-grad-flow {
+                transition: none !important;
+                animation: none !important;
+            }
+        }
+    </style>
 </head>
 <body class="bg-white text-[#071952] antialiased min-h-screen flex flex-col justify-between selection:bg-[#071952] selection:text-[#EFE3CA]">
 
@@ -158,15 +248,21 @@
                     </p>
 
                     <!-- Tombol CTA Hero -->
-                    <div class="flex flex-wrap items-center gap-3">
-                        <a href="{{ $dashboardUrl }}" class="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#1A8CAE] to-[#56B6C6] hover:from-[#147391] hover:to-[#42A2B2] text-white font-bold text-sm px-6 py-3 shadow-lg shadow-[#071952]/15 transition-all duration-150 group">
+                    <div class="flex flex-wrap items-center gap-3.5">
+                        <a href="{{ $dashboardUrl }}"
+                           class="btn-sheen btn-grad-flow inline-flex items-center justify-center gap-2 rounded-full text-white font-bold text-sm px-6 py-3 shadow-lg shadow-[#1A8CAE]/30 hover:shadow-xl hover:shadow-[#56B6C6]/50 hover:-translate-y-1 hover:scale-[1.03] active:scale-95 ring-0 hover:ring-4 hover:ring-[#56B6C6]/35 group"
+                           style="background-image: linear-gradient(90deg, #0B3B8C, #1A8CAE, #56B6C6, #1A8CAE);">
                             <span>{{ auth()->check() ? 'Buka Dashboard' : 'Daftar Sekarang' }}</span>
-                            <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-2 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                             </svg>
                         </a>
-                        <a href="#daftar-lomba" class="inline-flex items-center justify-center rounded-full bg-white/90 hover:bg-[#071952] text-[#071952] hover:text-white border-2 border-[#071952] font-semibold text-sm px-6 py-3 shadow-sm transition-all duration-150">
-                            Jelajahi Kompetisi
+                        <a href="#daftar-lomba"
+                           class="btn-curtain-fill inline-flex items-center justify-center gap-0 hover:gap-2 rounded-full bg-white/95 text-[#071952] hover:text-white border-2 border-[#071952] font-semibold text-sm px-6 py-3 shadow-sm hover:shadow-xl hover:shadow-[#071952]/25 hover:-translate-y-1 hover:scale-[1.03] active:scale-95 transition-all duration-300 group">
+                            <span>Jelajahi Kompetisi</span>
+                            <svg class="w-0 opacity-0 group-hover:w-4 group-hover:opacity-100 transition-all duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+                            </svg>
                         </a>
                     </div>
                 </div>
@@ -337,14 +433,17 @@
                         @endphp
 
                         <article
-                            class="competition-card bg-white rounded-2xl border border-[#8ACBD0]/55 shadow-md shadow-[#071952]/5 hover:border-[#56B6C6] hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden group hover:-translate-y-1"
+                            class="competition-card competition-card-3d relative bg-white rounded-2xl border border-[#8ACBD0]/55 shadow-md shadow-[#071952]/5 hover:border-[#56B6C6] hover:shadow-xl hover:shadow-[#1A8CAE]/20 flex flex-col justify-between overflow-hidden group hover:-translate-y-1.5"
                             data-id="{{ $competition->slug }}"
                             data-title="{{ $searchTokens }}"
                             data-category="{{ $competition->category }}"
                             data-status="{{ $competition->status }}"
                         >
+                            <!-- Spotlight glow layer yang mengikuti kursor -->
+                            <div class="card-spotlight pointer-events-none absolute inset-0 z-20 rounded-2xl"></div>
+
                             <div>
-                                <div class="relative h-48 sm:h-52 bg-[#071952] overflow-hidden">
+                                <div class="card-banner-sheen relative h-48 sm:h-52 bg-[#071952] overflow-hidden">
                                     <img
                                         src="{{ asset($themeImg) }}"
                                         alt="{{ $competition->short_title }}"
@@ -364,7 +463,7 @@
                                         </div>
 
                                         <div class="flex items-center space-x-3">
-                                            <div class="w-12 h-12 rounded-xl bg-white/95 backdrop-blur-xs {{ $accent['icon'] }} flex items-center justify-center font-bold text-lg shadow-md font-display shrink-0">
+                                            <div class="w-12 h-12 rounded-xl bg-white/95 backdrop-blur-xs {{ $accent['icon'] }} flex items-center justify-center font-bold text-lg shadow-md font-display shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
                                                 {{ $competition->icon_symbol ?: '★' }}
                                             </div>
                                             <div class="text-white min-w-0">
@@ -426,17 +525,17 @@
                                 </div>
                             </div>
 
-                            <div class="p-6 pt-0 bg-white">
+                            <div class="relative z-30 p-6 pt-0 bg-white">
                                 <div class="grid grid-cols-2 gap-3 pt-4 border-t border-[#EBF6F7]">
                                     <button
                                         onclick="openDetailModal(@js($competition->slug))"
-                                        class="w-full text-center py-2.5 px-3 rounded-xl border border-[#8ACBD0] bg-[#FAF8F3] {{ $accent['detail_btn'] }} text-[#071952] text-xs font-semibold transition cursor-pointer"
+                                        class="btn-curtain-fill w-full text-center py-2.5 px-3 rounded-xl border border-[#8ACBD0] bg-[#FAF8F3] hover:border-[#071952] text-[#071952] hover:text-white text-xs font-semibold hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#071952]/20 active:scale-95 transition-all duration-300 cursor-pointer"
                                     >
                                         Detail Lomba
                                     </button>
                                     <button
                                         onclick="openRegisterModal(@js($competition->short_title.' - '.$competition->title))"
-                                        class="w-full text-center py-2.5 px-3 rounded-xl bg-[#56B6C6] hover:bg-[#42A2B2] text-[#071952] text-xs font-bold shadow-xs hover:shadow-md transition cursor-pointer"
+                                        class="btn-sheen w-full text-center py-2.5 px-3 rounded-xl bg-[#56B6C6] hover:bg-[#1A8CAE] text-[#071952] hover:text-white text-xs font-bold shadow-xs hover:shadow-lg hover:shadow-[#1A8CAE]/35 hover:-translate-y-0.5 hover:scale-[1.03] active:scale-95 transition-all duration-300 cursor-pointer"
                                     >
                                         Daftar Sekarang
                                     </button>
@@ -856,6 +955,39 @@
                 closeRegisterModal();
             }
         };
+
+        // Efek 3D Tilt & Spotlight mengikuti kursor untuk Kartu Daftar Lomba (Gaya B)
+        (function initCompetitionCard3D() {
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const supportsHover = window.matchMedia('(hover: hover)').matches;
+            if (prefersReducedMotion || !supportsHover) return;
+
+            document.querySelectorAll('.competition-card-3d').forEach(function (card) {
+                const spotlight = card.querySelector('.card-spotlight');
+
+                card.addEventListener('mousemove', function (e) {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const cx = rect.width / 2;
+                    const cy = rect.height / 2;
+                    const rx = ((y - cy) / cy) * -4.5;
+                    const ry = ((x - cx) / cx) * 4.5;
+
+                    card.style.transform = `perspective(900px) translateY(-6px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+                    if (spotlight) {
+                        spotlight.style.background = `radial-gradient(260px circle at ${x}px ${y}px, rgba(86, 182, 198, 0.16), transparent 70%)`;
+                    }
+                });
+
+                card.addEventListener('mouseleave', function () {
+                    card.style.transform = '';
+                    if (spotlight) {
+                        spotlight.style.background = 'none';
+                    }
+                });
+            });
+        })();
     </script>
 </body>
 </html>
