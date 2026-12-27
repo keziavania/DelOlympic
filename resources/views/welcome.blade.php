@@ -123,82 +123,86 @@
         <!-- Veil putih lembut khusus layar HP agar teks gelap tetap kontras di layar sempit -->
         <div class="md:hidden absolute inset-0 bg-white/65 pointer-events-none z-10"></div>
 
-        <!-- FLOATING TOP NAVBAR BERBENTUK KAPSUL / PILL -->
+        <!-- FLOATING TOP NAVBAR: SPLIT ISLANDS (OPSI 3) -->
         <div class="relative z-30 w-full px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6">
-            <header class="max-w-6xl mx-auto bg-white/95 backdrop-blur-md rounded-full shadow-lg shadow-black/15 border border-[#8ACBD0]/40 px-5 sm:px-8 py-2.5 sm:py-3 transition">
-                <div class="flex items-center justify-between">
-                    <!-- LOGO RESMI -->
-                    <a href="#" class="flex items-center group">
-                        <img 
-                            src="{{ asset('images/logo.png') }}" 
-                            alt="Logo Del Olympic" 
-                            class="h-9 sm:h-11 w-auto object-contain transition-transform group-hover:scale-105"
-                        >
+            <header class="max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+                <!-- ISLAND 1: LOGO RESMI -->
+                <a href="#" class="inline-flex items-center bg-white/85 backdrop-blur-xl px-4 sm:px-5 py-2 rounded-full shadow-lg shadow-[#071952]/15 border border-white/80 ring-1 ring-[#8ACBD0]/35 hover:bg-white/95 hover:-translate-y-0.5 transition-all duration-300 group">
+                    <img
+                        src="{{ asset('images/logo.png') }}"
+                        alt="Logo Del Olympic"
+                        class="h-8 sm:h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+                    >
+                </a>
+
+                <!-- ISLAND 2: MENU NAVIGASI TENGAH DENGAN SLIDING PILL -->
+                <nav id="island-nav" class="hidden md:flex relative items-center bg-white/85 backdrop-blur-xl p-1.5 rounded-full shadow-lg shadow-[#071952]/15 border border-white/80 ring-1 ring-[#8ACBD0]/35 text-sm">
+                    <div id="island-nav-pill" class="absolute top-1.5 bottom-1.5 left-0 rounded-full bg-[#071952] shadow-md shadow-[#071952]/25 transition-all duration-300 ease-out pointer-events-none"></div>
+                    <a href="#" class="island-nav-link relative z-10 px-4 lg:px-5 py-1.5 rounded-full font-semibold text-white transition-colors duration-200">
+                        Beranda
                     </a>
+                    <a href="#daftar-lomba" class="island-nav-link relative z-10 px-4 lg:px-5 py-1.5 rounded-full font-medium text-[#071952]/80 transition-colors duration-200">
+                        Kompetisi
+                    </a>
+                    <a href="#pengumuman" class="island-nav-link relative z-10 px-4 lg:px-5 py-1.5 rounded-full font-medium text-[#071952]/80 transition-colors duration-200">
+                        Pengumuman
+                    </a>
+                </nav>
 
-                    <!-- MENU NAVIGASI -->
-                    <nav class="hidden md:flex items-center space-x-2 lg:space-x-4 text-sm">
-                        <a href="#" class="text-[#071952] hover:text-[#071952] font-medium px-4 py-1.5 rounded-full hover:bg-[#EBF6F7] transition">
-                            Beranda
-                        </a>
-                        <a href="#daftar-lomba" class="text-[#071952] hover:text-[#071952] font-medium px-4 py-1.5 rounded-full hover:bg-[#EBF6F7] transition">
-                            Kompetisi
-                        </a>
-                        <a href="#pengumuman" class="text-[#071952] hover:text-[#071952] font-medium px-4 py-1.5 rounded-full hover:bg-[#EBF6F7] transition">
-                            Pengumuman
-                        </a>
-                    </nav>
-
-                    <!-- TOMBOL AKSI: DAFTAR (SOLID) & MASUK (OUTLINE) ATAU DASHBOARD & LOGOUT -->
+                <!-- ISLAND 3: KAPSUL AKSI AKUN & MENU MOBILE -->
+                <div class="inline-flex items-center bg-white/85 backdrop-blur-xl p-1.5 rounded-full shadow-lg shadow-[#071952]/15 border border-white/80 ring-1 ring-[#8ACBD0]/35 gap-1.5">
                     @auth
-                        <div class="flex items-center space-x-2 sm:space-x-3">
-                            <!-- Tombol Masuk ke Dashboard -->
-                            <a href="{{ $dashboardUrl }}" class="inline-flex items-center justify-center bg-[#56B6C6] hover:bg-[#42A2B2] text-[#071952] font-bold text-xs sm:text-sm px-4 sm:px-5 py-2 sm:py-2.5 rounded-full shadow-sm transition-all duration-150 space-x-2 group">
-                                <span class="w-6 h-6 rounded-full bg-[#071952] text-[#EFE3CA] flex items-center justify-center text-xs font-bold uppercase">
-                                    {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                                </span>
-                                <span>Ke Dashboard</span>
-                                <svg class="w-4 h-4 text-[#071952] group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                                </svg>
-                            </a>
+                        <!-- Tombol Masuk ke Dashboard -->
+                        <a href="{{ $dashboardUrl }}"
+                           class="btn-sheen btn-grad-flow inline-flex items-center justify-center text-white font-bold text-xs sm:text-sm pl-1.5 pr-3.5 sm:pr-4 py-1.5 rounded-full shadow-md shadow-[#1A8CAE]/30 hover:shadow-lg hover:shadow-[#56B6C6]/45 hover:-translate-y-0.5 active:scale-95 gap-2 group"
+                           style="background-image: linear-gradient(90deg, #0B3B8C, #1A8CAE, #56B6C6, #1A8CAE);">
+                            <span class="w-6 h-6 rounded-full bg-white/20 ring-1 ring-white/40 text-white flex items-center justify-center text-xs font-bold uppercase">
+                                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                            </span>
+                            <span>Dashboard</span>
+                            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                            </svg>
+                        </a>
 
-                            <!-- Tombol Keluar (Logout) -->
-                            <form method="POST" action="{{ route('logout') }}" class="inline-block m-0">
-                                @csrf
-                                <button type="submit" class="inline-flex items-center justify-center bg-white hover:bg-red-50 text-[#071952] hover:text-red-700 font-semibold text-xs sm:text-sm px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full border border-[#8ACBD0] hover:border-red-200 transition-all duration-150 space-x-1.5 group cursor-pointer" title="Keluar dari akun">
-                                    <svg class="w-4 h-4 text-[#071952]/70 group-hover:text-red-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-                                    </svg>
-                                    <span>Keluar</span>
-                                </button>
-                            </form>
-                        </div>
+                        <!-- Tombol Keluar (Logout) Ringkas -->
+                        <form method="POST" action="{{ route('logout') }}" class="inline-flex m-0">
+                            @csrf
+                            <button type="submit"
+                                    class="inline-flex items-center justify-center w-9 h-9 rounded-full text-[#071952]/75 hover:bg-red-500 hover:text-white active:scale-95 transition-all duration-200 cursor-pointer"
+                                    title="Keluar dari akun"
+                                    aria-label="Keluar dari akun">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                </svg>
+                            </button>
+                        </form>
                     @else
-                        <div class="flex items-center space-x-2 sm:space-x-3">
-                            <!-- Tombol Daftar Akun (Aksi Utama: Solid Cyan Teal dengan Teks Navy Tebal) -->
-                            <a href="{{ route('register') }}" class="inline-flex items-center justify-center bg-[#56B6C6] hover:bg-[#42A2B2] text-[#071952] font-bold text-xs sm:text-sm px-4 sm:px-5 py-2 sm:py-2.5 rounded-full shadow-sm transition-all duration-150 space-x-1.5 group">
-                                <svg class="w-4 h-4 text-[#071952] group-hover:scale-105 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
-                                </svg>
-                                <span>Daftar</span>
-                            </a>
+                        <!-- Tombol Daftar Akun -->
+                        <a href="{{ route('register') }}"
+                           class="btn-sheen btn-grad-flow inline-flex items-center justify-center text-white font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full shadow-md shadow-[#1A8CAE]/30 hover:shadow-lg hover:shadow-[#56B6C6]/45 hover:-translate-y-0.5 active:scale-95 gap-1.5 group"
+                           style="background-image: linear-gradient(90deg, #0B3B8C, #1A8CAE, #56B6C6, #1A8CAE);">
+                            <svg class="w-4 h-4 text-white transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                            </svg>
+                            <span>Daftar</span>
+                        </a>
 
-                            <!-- Tombol Masuk / Login (Aksi Sekunder: Outline Navy) -->
-                            <a href="{{ route('login') }}" class="inline-flex items-center justify-center bg-white hover:bg-[#071952] text-[#071952] hover:text-white font-semibold text-xs sm:text-sm px-4 sm:px-5 py-2 sm:py-2.5 rounded-full border-2 border-[#071952] transition-all duration-150 space-x-1.5 group">
-                                <svg class="w-4 h-4 text-[#071952] group-hover:text-[#EFE3CA] group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
-                                </svg>
-                                <span>Masuk</span>
-                            </a>
-                        </div>
+                        <!-- Tombol Masuk / Login -->
+                        <a href="{{ route('login') }}"
+                           class="btn-curtain-fill inline-flex items-center justify-center bg-transparent text-[#071952] hover:text-white font-semibold text-xs sm:text-sm px-3.5 sm:px-4 py-1.5 rounded-full border border-[#071952]/30 hover:border-[#071952] active:scale-95 transition-all duration-300 gap-1.5 group">
+                            <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+                            </svg>
+                            <span>Masuk</span>
+                        </a>
                     @endauth
 
                     <!-- TOMBOL MENU MOBILE -->
                     <button type="button"
                             id="mobile-menu-toggle"
                             onclick="toggleWelcomeMobileMenu()"
-                            class="md:hidden ml-2 p-2 rounded-full text-[#071952] hover:bg-[#EBF6F7] transition cursor-pointer"
+                            class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full text-[#071952] hover:bg-[#EBF6F7] transition cursor-pointer"
                             aria-label="Buka menu navigasi">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
@@ -208,7 +212,7 @@
             </header>
 
             <!-- DROPDOWN NAVIGASI MOBILE -->
-            <div id="welcome-mobile-menu" class="hidden md:hidden max-w-6xl mx-auto mt-2 bg-white/95 backdrop-blur-md rounded-2xl shadow-lg border border-[#8ACBD0]/50 p-3 space-y-1 text-sm">
+            <div id="welcome-mobile-menu" class="hidden md:hidden max-w-6xl mx-auto mt-2.5 bg-white/90 backdrop-blur-xl rounded-2xl shadow-lg border border-white/80 ring-1 ring-[#8ACBD0]/40 p-3 space-y-1 text-sm">
                 <a href="#" onclick="toggleWelcomeMobileMenu(false)" class="block px-4 py-2 rounded-xl text-[#071952] hover:bg-[#EBF6F7] font-medium">Beranda</a>
                 <a href="#daftar-lomba" onclick="toggleWelcomeMobileMenu(false)" class="block px-4 py-2 rounded-xl text-[#071952] hover:bg-[#EBF6F7] font-medium">Kompetisi</a>
                 <a href="#pengumuman" onclick="toggleWelcomeMobileMenu(false)" class="block px-4 py-2 rounded-xl text-[#071952] hover:bg-[#EBF6F7] font-medium">Pengumuman</a>
@@ -986,6 +990,57 @@
                         spotlight.style.background = 'none';
                     }
                 });
+            });
+        })();
+        // Sliding Pill Indicator untuk Floating Split Islands Navbar (Opsi 3)
+        (function initIslandNavbar() {
+            const nav = document.getElementById('island-nav');
+            const pill = document.getElementById('island-nav-pill');
+            if (!nav || !pill) return;
+
+            const links = Array.from(nav.querySelectorAll('.island-nav-link'));
+            if (!links.length) return;
+
+            let activeLink = links[0];
+
+            function movePill(target) {
+                if (!target || target.offsetWidth === 0) return;
+                pill.style.width = `${target.offsetWidth}px`;
+                pill.style.transform = `translateX(${target.offsetLeft}px)`;
+
+                links.forEach(function (link) {
+                    const isCurrent = link === target;
+                    link.classList.toggle('text-white', isCurrent);
+                    link.classList.toggle('font-semibold', isCurrent);
+                    link.classList.toggle('text-[#071952]/80', !isCurrent);
+                    link.classList.toggle('font-medium', !isCurrent);
+                });
+            }
+
+            links.forEach(function (link) {
+                link.addEventListener('mouseenter', function () {
+                    movePill(link);
+                });
+                link.addEventListener('click', function () {
+                    activeLink = link;
+                    movePill(activeLink);
+                });
+            });
+
+            nav.addEventListener('mouseleave', function () {
+                movePill(activeLink);
+            });
+
+            window.addEventListener('resize', function () {
+                movePill(activeLink);
+            });
+
+            // Inisialisasi posisi awal setelah font/layout siap
+            requestAnimationFrame(function () {
+                movePill(activeLink);
+            });
+            window.addEventListener('load', function () {
+                movePill(activeLink);
             });
         })();
     </script>
