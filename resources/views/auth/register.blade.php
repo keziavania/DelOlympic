@@ -27,12 +27,67 @@
             box-shadow: 0 20px 50px rgba(7, 25, 82, 0.08), 0 4px 16px rgba(7, 25, 82, 0.04);
         }
 
-        .role-card {
-            transition: all 0.25s ease-in-out;
+        .role-card-3d {
+            transform-style: preserve-3d;
+            will-change: transform;
+            transition: transform 0.25s ease-out, box-shadow 0.3s ease, border-color 0.3s ease;
         }
-        .role-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 20px 40px -10px rgba(7, 25, 82, 0.14);
+        .role-card-3d .role-spotlight {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        .role-card-3d:hover .role-spotlight {
+            opacity: 1;
+        }
+        .btn-sheen {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-sheen::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
+            transform: skewX(-22deg);
+            transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+        .btn-sheen:hover::after {
+            left: 145%;
+        }
+        .btn-grad-flow {
+            background-size: 200% 200%;
+            background-position: 0% 50%;
+            transition: background-position 0.5s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+        }
+        .btn-grad-flow:hover {
+            background-position: 100% 50%;
+        }
+        @keyframes kineticGrad {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .text-kinetic-light {
+            background-image: linear-gradient(90deg, #FFFFFF, #A7E3EA, #56B6C6, #EFE3CA, #FFFFFF);
+            background-size: 250% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: kineticGrad 6s ease-in-out infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .role-card-3d,
+            .btn-sheen::after,
+            .btn-grad-flow,
+            .text-kinetic-light {
+                transition: none !important;
+                animation: none !important;
+            }
         }
     </style>
 </head>
@@ -50,94 +105,122 @@
     @endphp
 
     {{-- ========================================================================= --}}
-    {{-- TAMPILAN 1: PILIHAN PERAN (PESERTA & PENYELENGGARA)                       --}}
+    {{-- TAMPILAN 1: PILIHAN PERAN (SINEMATIK DARK STEM 3D — OPSI 2)               --}}
     {{-- ========================================================================= --}}
-    <div id="view-role-selection" class="{{ $showFormInitially ? 'hidden' : 'flex' }} min-h-screen flex-col items-center justify-center px-4 py-12 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div id="view-role-selection"
+         class="{{ $showFormInitially ? 'hidden' : 'flex' }} min-h-screen flex-col items-center justify-center px-4 py-14 sm:px-6 lg:px-8 relative overflow-hidden"
+         style="background: radial-gradient(circle at 18% 20%, rgba(26, 140, 174, 0.28) 0%, transparent 48%), radial-gradient(circle at 82% 82%, rgba(86, 182, 198, 0.22) 0%, transparent 48%), #071952;">
 
+        <!-- Canvas Konstelasi STEM Interaktif -->
+        <canvas id="role-stem-canvas" class="pointer-events-none absolute inset-0 w-full h-full z-0" aria-hidden="true"></canvas>
+
+        <!-- Tombol Kembali ke Beranda (Frosted Dark Glass) -->
         <a href="{{ url('/') }}"
-           class="fixed top-5 left-5 z-50 inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white hover:bg-[#EBF6F7] text-[#071952] text-xs sm:text-sm font-semibold shadow-md shadow-[#071952]/5 border border-[#8ACBD0]/60 transition-all transform hover:-translate-y-0.5 group">
-            <svg class="w-4 h-4 text-[#071952] transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+           class="fixed top-5 left-5 z-50 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/12 hover:bg-white/20 backdrop-blur-xl text-white text-xs sm:text-sm font-semibold shadow-lg shadow-black/20 border border-white/25 hover:border-[#8ACBD0]/70 transition-all transform hover:-translate-y-0.5 group">
+            <svg class="w-4 h-4 text-[#8ACBD0] transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
             </svg>
             <span>Kembali ke Beranda</span>
         </a>
 
-        <div class="absolute -top-32 -left-32 w-96 h-96 bg-[#8ACBD0]/30 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-[#EFE3CA] rounded-full blur-3xl pointer-events-none"></div>
-
         <div class="w-full max-w-4xl mx-auto relative z-10 animate-fade-in-up">
+            <!-- Header Brand & Title -->
             <div class="text-center mb-10 sm:mb-12">
-                <a href="{{ url('/') }}" class="inline-flex items-center justify-center group mb-6">
+                <a href="{{ url('/') }}"
+                   class="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/95 backdrop-blur-md shadow-lg shadow-[#56B6C6]/25 ring-2 ring-[#56B6C6]/40 hover:ring-[#8ACBD0] hover:-translate-y-0.5 transition-all duration-300 group mb-5">
                     <img src="{{ asset('images/logo.png') }}"
                          alt="Logo Del Olympic"
-                         class="h-12 sm:h-14 w-auto object-contain transition-transform group-hover:scale-105">
+                         class="h-8 sm:h-9 w-auto object-contain transition-transform group-hover:scale-105">
+                    <span class="h-5 w-px bg-[#8ACBD0]/60"></span>
+                    <span class="text-xs font-extrabold tracking-wide text-[#071952] pr-1">Del Olympic</span>
                 </a>
-                <h1 class="text-3xl sm:text-4xl font-extrabold font-display text-[#071952] tracking-tight">
+
+                <h1 class="text-3xl sm:text-5xl font-black font-display tracking-tight text-kinetic-light">
                     Selamat Datang
                 </h1>
-                <p class="mt-2.5 text-base text-[#071952]/70">
-                    Silakan pilih peran untuk melanjutkan pendaftaran
+                <p class="mt-2.5 text-sm sm:text-base text-white/75 font-medium">
+                    Silakan pilih peran untuk melanjutkan pendaftaran akun Del Olympic
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-3xl mx-auto">
+            <!-- Grid 2 Kartu Peran 3D -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-3xl mx-auto" style="perspective: 1100px;">
                 {{-- KARTU PESERTA --}}
-                <div class="role-card bg-white rounded-3xl p-8 sm:p-10 border border-[#8ACBD0]/55 hover:border-[#56B6C6] shadow-sm flex flex-col justify-between text-center group">
-                    <div class="flex flex-col items-center">
-                        <div class="w-20 h-20 rounded-full bg-[#EBF6F7] text-[#071952] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                            <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <div class="role-card-3d relative bg-white/95 backdrop-blur-xl rounded-3xl p-8 sm:p-9 border border-white/80 hover:border-[#56B6C6] shadow-xl shadow-black/25 hover:shadow-2xl hover:shadow-[#56B6C6]/30 flex flex-col justify-between text-center overflow-hidden group">
+                    <div class="role-spotlight absolute inset-0 z-10 rounded-3xl"></div>
+                    <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#1A8CAE] to-[#56B6C6]"></div>
+
+                    <div class="relative z-20 flex flex-col items-center">
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-[#E8F4FC] text-[#0B4F7A] border border-[#96CBE0]/70 mb-5">
+                            Pelajar &amp; Mahasiswa
+                        </span>
+                        <div class="w-18 h-18 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#E8F4FC] to-[#D4EEF4] text-[#071952] flex items-center justify-center mb-5 shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
+                            <svg class="w-9 h-9 sm:w-10 sm:h-10 text-[#1A8CAE]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                             </svg>
                         </div>
-                        <h2 class="text-2xl font-bold font-display text-[#071952] mb-2.5">Peserta</h2>
-                        <p class="text-sm text-slate-600 leading-relaxed max-w-xs mb-8">
+                        <h2 class="text-2xl font-extrabold font-display text-[#071952] mb-2">Peserta</h2>
+                        <p class="text-sm text-slate-600 leading-relaxed max-w-xs mb-7">
                             Daftar sebagai peserta untuk mengikuti olimpiade sains, matematika, kompetisi IT, dan raih prestasi membanggakan.
                         </p>
                     </div>
-                    <div class="space-y-3 w-full">
+
+                    <div class="relative z-20 w-full">
                         <button type="button"
                                 onclick="selectRoleAndOpenForm('peserta')"
-                                class="w-full py-3.5 px-6 rounded-2xl bg-[#56B6C6] hover:bg-[#42A2B2] text-[#071952] font-bold text-sm shadow-sm transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2 cursor-pointer">
+                                class="btn-sheen btn-grad-flow w-full py-3.5 px-6 rounded-2xl text-white font-bold text-sm shadow-lg shadow-[#1A8CAE]/35 hover:shadow-xl hover:shadow-[#56B6C6]/50 hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2 cursor-pointer group/btn"
+                                style="background-image: linear-gradient(90deg, #0B3B8C, #1A8CAE, #56B6C6, #1A8CAE);">
                             <span>Daftar sebagai Peserta</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                            <svg class="w-4 h-4 transition-transform duration-300 group-hover/btn:translate-x-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                             </svg>
                         </button>
-                        <a href="{{ route('login') }}"
-                           class="w-full inline-flex items-center justify-center py-3.5 px-6 rounded-2xl bg-[#071952] hover:bg-[#05113A] text-white font-semibold text-sm transition-all">
-                            Masuk ke Akun
-                        </a>
                     </div>
                 </div>
 
                 {{-- KARTU PENYELENGGARA --}}
-                <div class="role-card bg-white rounded-3xl p-8 sm:p-10 border border-[#8ACBD0]/55 hover:border-[#56B6C6] shadow-sm flex flex-col justify-between text-center group">
-                    <div class="flex flex-col items-center">
-                        <div class="w-20 h-20 rounded-full bg-[#EBF6F7] text-[#071952] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                            <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <div class="role-card-3d relative bg-white/95 backdrop-blur-xl rounded-3xl p-8 sm:p-9 border border-white/80 hover:border-[#8ACBD0] shadow-xl shadow-black/25 hover:shadow-2xl hover:shadow-[#56B6C6]/30 flex flex-col justify-between text-center overflow-hidden group">
+                    <div class="role-spotlight absolute inset-0 z-10 rounded-3xl"></div>
+                    <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#071952] via-[#0D3575] to-[#1A8CAE]"></div>
+
+                    <div class="relative z-20 flex flex-col items-center">
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-[#EEF2FA] text-[#071952] border border-[#071952]/15 mb-5">
+                            Panitia &amp; Institusi
+                        </span>
+                        <div class="w-18 h-18 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#071952] to-[#1A8CAE] text-white flex items-center justify-center mb-5 shadow-md shadow-[#071952]/25 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
+                            <svg class="w-9 h-9 sm:w-10 sm:h-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
                             </svg>
                         </div>
-                        <h2 class="text-2xl font-bold font-display text-[#071952] mb-2.5">Penyelenggara</h2>
-                        <p class="text-sm text-slate-600 leading-relaxed max-w-xs mb-8">
+                        <h2 class="text-2xl font-extrabold font-display text-[#071952] mb-2">Penyelenggara</h2>
+                        <p class="text-sm text-slate-600 leading-relaxed max-w-xs mb-7">
                             Daftar sebagai penyelenggara untuk membuat ajang lomba, mengelola peserta, memverifikasi data, dan mengumumkan hasil.
                         </p>
                     </div>
-                    <div class="space-y-3 w-full">
+
+                    <div class="relative z-20 w-full">
                         <button type="button"
                                 onclick="selectRoleAndOpenForm('penyelenggara')"
-                                class="w-full py-3.5 px-6 rounded-2xl bg-[#56B6C6] hover:bg-[#42A2B2] text-[#071952] font-bold text-sm shadow-sm transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2 cursor-pointer">
+                                class="btn-sheen btn-grad-flow w-full py-3.5 px-6 rounded-2xl text-white font-bold text-sm shadow-lg shadow-[#071952]/35 hover:shadow-xl hover:shadow-[#1A8CAE]/50 hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2 cursor-pointer group/btn"
+                                style="background-image: linear-gradient(90deg, #071952, #0D3575, #1A8CAE, #0D3575);">
                             <span>Daftar sebagai Penyelenggara</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                            <svg class="w-4 h-4 transition-transform duration-300 group-hover/btn:translate-x-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                             </svg>
                         </button>
-                        <a href="{{ route('login') }}"
-                           class="w-full inline-flex items-center justify-center py-3.5 px-6 rounded-2xl bg-[#071952] hover:bg-[#05113A] text-white font-semibold text-sm transition-all">
-                            Masuk ke Akun
-                        </a>
                     </div>
                 </div>
+            </div>
+
+            <!-- Tautan Masuk ke Akun Terpadu (Bersih & Tidak Dobel) -->
+            <div class="mt-8 text-center">
+                <p class="inline-flex flex-wrap items-center justify-center gap-1.5 text-sm text-white/80 bg-white/8 backdrop-blur-md border border-white/15 px-5 py-2.5 rounded-full">
+                    <span>Sudah punya akun Del Olympic?</span>
+                    <a href="{{ route('login') }}" class="font-bold text-[#8ACBD0] hover:text-white transition-colors inline-flex items-center gap-1 group">
+                        <span>Masuk ke Akun</span>
+                        <span class="transition-transform group-hover:translate-x-1">&rarr;</span>
+                    </a>
+                </p>
             </div>
         </div>
     </div>
@@ -507,6 +590,135 @@
             spinner.classList.remove('hidden');
             text.textContent = 'Memeriksa...';
         });
+
+        // 3D Tilt & Spotlight untuk Kartu Peran + Konstelasi STEM Interaktif (Opsi 2)
+        (function initRoleSelectionEffects() {
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const supportsHover = window.matchMedia('(hover: hover)').matches;
+
+            if (!prefersReducedMotion && supportsHover) {
+                document.querySelectorAll('.role-card-3d').forEach(function (card) {
+                    const spot = card.querySelector('.role-spotlight');
+                    card.addEventListener('mousemove', function (e) {
+                        const r = card.getBoundingClientRect();
+                        const x = e.clientX - r.left;
+                        const y = e.clientY - r.top;
+                        const rx = ((y - r.height / 2) / (r.height / 2)) * -4;
+                        const ry = ((x - r.width / 2) / (r.width / 2)) * 4;
+                        card.style.transform = `translateY(-6px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+                        if (spot) {
+                            spot.style.background = `radial-gradient(280px circle at ${x}px ${y}px, rgba(86, 182, 198, 0.16), transparent 70%)`;
+                        }
+                    });
+                    card.addEventListener('mouseleave', function () {
+                        card.style.transform = '';
+                        if (spot) spot.style.background = 'none';
+                    });
+                });
+            }
+
+            const container = document.getElementById('view-role-selection');
+            const canvas = document.getElementById('role-stem-canvas');
+            if (!container || !canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const symbols = ['∑', 'π', '</>', '{ }', '01', '∞', 'Δ', 'E=mc²', 'λ', '∫', 'f(x)', '√x', 'H₂O'];
+            let particles = [];
+            let width = 0;
+            let height = 0;
+            let mouse = { x: -999, y: -999 };
+
+            function setup() {
+                const rect = container.getBoundingClientRect();
+                if (rect.width === 0 || rect.height === 0) return;
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                width = rect.width;
+                height = rect.height;
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                const count = width < 640 ? 16 : 28;
+                particles = Array.from({ length: count }, function (_, i) {
+                    return {
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        vx: (Math.random() - 0.5) * 0.42,
+                        vy: (Math.random() - 0.5) * 0.42,
+                        sym: symbols[i % symbols.length],
+                        size: 12 + Math.floor(Math.random() * 6),
+                        alpha: 0.14 + Math.random() * 0.14
+                    };
+                });
+            }
+
+            function draw(move) {
+                if (container.classList.contains('hidden')) return;
+                ctx.clearRect(0, 0, width, height);
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    if (move) {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        if (p.x < 12 || p.x > width - 24) p.vx *= -1;
+                        if (p.y < 18 || p.y > height - 12) p.vy *= -1;
+                    }
+                    const dm = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+                    if (dm < 140) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(138, 203, 208, ${((1 - dm / 140) * 0.34).toFixed(3)})`;
+                        ctx.lineWidth = 1;
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(mouse.x, mouse.y);
+                        ctx.stroke();
+                    }
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const q = particles[j];
+                        const d = Math.hypot(p.x - q.x, p.y - q.y);
+                        if (d < 125) {
+                            ctx.beginPath();
+                            ctx.strokeStyle = `rgba(86, 182, 198, ${((1 - d / 125) * 0.14).toFixed(3)})`;
+                            ctx.lineWidth = 0.8;
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(q.x, q.y);
+                            ctx.stroke();
+                        }
+                    }
+                    ctx.font = `600 ${p.size}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+                    ctx.fillStyle = dm < 140
+                        ? 'rgba(138, 203, 208, 0.58)'
+                        : `rgba(138, 203, 208, ${p.alpha.toFixed(2)})`;
+                    ctx.fillText(p.sym, p.x, p.y);
+                }
+            }
+
+            function loop() {
+                draw(true);
+                requestAnimationFrame(loop);
+            }
+
+            container.addEventListener('mousemove', function (e) {
+                const r = container.getBoundingClientRect();
+                mouse.x = e.clientX - r.left;
+                mouse.y = e.clientY - r.top;
+            });
+            container.addEventListener('mouseleave', function () {
+                mouse.x = -999;
+                mouse.y = -999;
+            });
+            window.addEventListener('resize', function () {
+                setup();
+                if (prefersReducedMotion) draw(false);
+            });
+
+            setup();
+            if (prefersReducedMotion) {
+                draw(false);
+            } else {
+                loop();
+            }
+        })();
     </script>
 </body>
 </html>
