@@ -44,39 +44,53 @@
 
     <div class="min-h-screen flex relative">
 
-        {{-- ========== SISI KIRI: Foto Kampus Asli + Branding ========== --}}
-        <div class="hidden lg:block lg:w-1/2 xl:w-2/5 relative">
+        {{-- ========== SISI KIRI: Foto Plaza IT Del + Branding (Split 50/50) ========== --}}
+        <div class="hidden lg:block lg:w-1/2 relative">
             <div class="sticky top-0 h-screen w-full bg-campus overflow-hidden flex flex-col justify-between p-8 xl:p-12 text-white">
-                <div class="absolute inset-0 bg-gradient-to-br from-[#071952]/92 via-[#071952]/75 to-[#0D2B7A]/85 pointer-events-none"></div>
+                {{-- Gradasi navy halus khusus area atas (langit) agar teks tajam dan tugu di tengah tetap cerah --}}
+                <div class="absolute top-0 inset-x-0 h-[52%] pointer-events-none"
+                     style="background: linear-gradient(to bottom, rgba(7,25,82,0.82) 0%, rgba(7,25,82,0.48) 58%, rgba(7,25,82,0) 100%);"></div>
 
-                <div></div>
+                {{-- Gradasi navy tipis khusus sudut bawah untuk teks hak cipta --}}
+                <div class="absolute bottom-0 inset-x-0 h-[22%] pointer-events-none"
+                     style="background: linear-gradient(to top, rgba(7,25,82,0.72) 0%, rgba(7,25,82,0) 100%);"></div>
 
-                <div class="relative z-10 space-y-4 my-auto py-6">
-                    <h1 class="text-3xl xl:text-4xl font-bold font-display leading-tight">
-                        Selamat Datang<br>
-                        di <span class="text-[#8ACBD0]">Del Olympic</span>
-                    </h1>
-
-                    <p class="text-[#EFE3CA]/90 text-base leading-relaxed max-w-sm">
-                        Platform manajemen olimpiade resmi Institut Teknologi Del.
-                        Kelola kompetisi, pantau peserta, dan raih prestasi terbaik bersama kami.
-                    </p>
+                {{-- Baris Atas: Tombol Kembali ke Beranda --}}
+                <div class="relative z-10 flex items-center">
+                    <a href="{{ url('/') }}"
+                       class="inline-flex items-center gap-2 bg-[#071952]/55 hover:bg-[#071952]/80 border border-white/30 backdrop-blur-md text-white text-xs font-semibold px-3.5 py-2 rounded-full transition group">
+                        <svg class="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5 text-[#8ACBD0]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                        </svg>
+                        <span>Kembali ke Beranda</span>
+                    </a>
                 </div>
 
-                <div class="relative z-10 text-[#EFE3CA]/70 text-xs">
-                    © {{ date('Y') }} Del Olympic — Institut Teknologi Del
+                {{-- Area Atas-Kiri (Kalimat Utama di langit biru, di atas tugu Plaza) --}}
+                <div class="relative z-10 mt-10 xl:mt-14 max-w-md">
+                    <h1 class="font-display tracking-tight drop-shadow-sm">
+                        <span class="block text-white text-2xl xl:text-[2rem] font-extrabold leading-snug">Masuk dengan akun terdaftar Anda.</span>
+                        <span class="block text-[#8ACBD0] text-lg xl:text-[1.35rem] font-semibold leading-snug mt-2">Kami akan mengarahkan ke dashboard sesuai peran Anda.</span>
+                    </h1>
+                </div>
+
+                {{-- Area Bawah-Kiri: Hak Cipta --}}
+                <div class="relative z-10 mt-auto pt-8">
+                    <div class="text-xs text-[#EFE3CA]/80 drop-shadow-sm">
+                        © {{ date('Y') }} Del Olympic — Institut Teknologi Del
+                    </div>
                 </div>
             </div>
         </div>
 
         {{-- ========== SISI KANAN: Form Login ========== --}}
-        <div class="w-full lg:w-1/2 xl:w-3/5 flex items-center justify-center min-h-screen bg-[#FAF6EE] px-4 py-10 sm:px-8">
-            <div class="w-full max-w-[440px] animate-fade-in-up">
+        <div class="w-full lg:w-1/2 flex items-center justify-center min-h-screen bg-[#F1F6F9] px-4 py-10 sm:px-8">
+            <div class="w-full max-w-[460px] animate-fade-in-up">
 
-                {{-- Tombol Kembali di atas card --}}
-                <div class="mb-4 flex items-center">
+                {{-- Tombol Kembali khusus layar HP/tablet (di bawah lg) --}}
+                <div class="mb-4 flex items-center lg:hidden">
                     <a href="{{ url('/') }}"
-                       class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#071952]/75 hover:text-[#071952] transition group">
+                       class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#071952]/75 hover:text-[#071952] transition group">
                         <svg class="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                         </svg>
@@ -84,21 +98,33 @@
                     </a>
                 </div>
 
-                {{-- Logo mobile (hanya tampil di bawah lg) --}}
-                <div class="flex justify-center mb-6 lg:hidden">
-                    <a href="{{ url('/') }}">
-                        <img src="{{ asset('images/logo.png') }}"
-                             alt="Logo Del Olympic"
-                             class="h-14 w-auto object-contain">
-                    </a>
-                </div>
-
                 {{-- Card Login --}}
-                <div class="bg-white rounded-3xl px-7 py-8 sm:px-9 sm:py-9 login-card border border-slate-100">
+                <div class="bg-white rounded-3xl px-7 py-8 sm:px-9 sm:py-9 login-card border border-[#8ACBD0]/40">
+
+                    {{-- Baris Header Kartu: Logo Kiri & Link Daftar Kanan (Hanya 1x, Tidak Duplikat) --}}
+                    <div class="flex items-center justify-between gap-3 mb-7 pb-5 border-b border-slate-100">
+                        <a href="{{ url('/') }}" class="flex items-center gap-2.5 group min-w-0">
+                            <img src="{{ asset('images/logo.png') }}"
+                                 alt="Logo Del Olympic"
+                                 class="h-9 w-auto object-contain transition-transform group-hover:scale-105 shrink-0">
+                            <div class="min-w-0">
+                                <div class="text-sm font-bold font-display text-[#071952] leading-tight truncate">DEL OLYMPIC</div>
+                                <div class="text-[10px] font-medium tracking-wider text-slate-500 uppercase truncate">Institut Teknologi Del</div>
+                            </div>
+                        </a>
+
+                        <div class="text-right shrink-0">
+                            <span class="text-[11px] text-slate-500 block leading-tight">Belum punya akun?</span>
+                            <a href="{{ route('register') }}"
+                               class="text-xs font-bold text-[#071952] hover:text-[#2A7F9E] hover:underline transition">
+                                Daftar sekarang
+                            </a>
+                        </div>
+                    </div>
 
                     {{-- Header form --}}
                     <div class="mb-6">
-                        <h2 class="text-2xl sm:text-[26px] font-bold font-display text-slate-900 tracking-tight">
+                        <h2 class="text-2xl sm:text-[28px] font-extrabold font-display text-[#071952] tracking-tight">
                             Masuk ke Akun
                         </h2>
                         <p class="mt-1.5 text-slate-500 text-sm">
@@ -348,21 +374,10 @@
                             <span id="btn-text">Masuk</span>
                         </button>
                     </form>
-
-                    {{-- Link Daftar --}}
-                    <div class="mt-6 text-center">
-                        <p class="text-sm text-slate-600">
-                            Belum memiliki akun?
-                            <a href="{{ route('register') }}"
-                               class="text-blue-600 hover:text-blue-700 font-semibold hover:underline transition">
-                                Daftar sekarang
-                            </a>
-                        </p>
-                    </div>
                 </div>
 
                 {{-- Panel Ringkas Akun Uji Coba (Collapsible agar kartu login tetap bersih) --}}
-                <details class="mt-4 group bg-white/80 hover:bg-white rounded-2xl border border-slate-200/80 px-4 py-3 text-xs text-slate-600 transition">
+                <details class="mt-4 group bg-white/90 hover:bg-white rounded-2xl border border-[#8ACBD0]/50 px-4 py-3 text-xs text-slate-600 shadow-sm transition">
                     <summary class="flex items-center justify-between cursor-pointer list-none font-semibold text-slate-700 select-none">
                         <span class="flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>

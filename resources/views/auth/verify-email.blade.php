@@ -31,7 +31,7 @@
         {{-- SISI KIRI --}}
         <div class="hidden lg:block lg:w-[42%] relative">
             <div class="sticky top-0 h-screen w-full bg-campus overflow-hidden flex flex-col justify-between p-10 xl:p-14 text-white">
-                <div class="absolute inset-0 bg-gradient-to-br from-[#071952]/92 via-[#071952]/75 to-[#0D2B7A]/85 pointer-events-none"></div>
+                <div class="absolute inset-0 bg-gradient-to-br from-[#071952]/90 via-[#071952]/75 to-[#0D2B7A]/85 pointer-events-none"></div>
                 <div></div>
                 <div class="relative z-10 space-y-4 my-auto">
                     <h1 class="text-3xl xl:text-4xl font-bold font-display leading-tight">

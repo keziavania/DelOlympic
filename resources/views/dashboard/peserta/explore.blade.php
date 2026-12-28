@@ -99,9 +99,9 @@
                     $isEligible = $competition->supportsEducationLevel($user->education_level);
                     $remaining = max(0, $competition->quota - $competition->registrations_count);
                     $gradientClass = match ($competition->accent_color) {
-                        'sky' => 'from-[#071952]/92 via-[#1A5B78]/45 to-transparent',
-                        'teal' => 'from-[#071952]/92 via-[#2A7F9E]/45 to-transparent',
-                        default => 'from-[#071952]/92 via-[#071952]/45 to-transparent',
+                        'sky' => 'from-[#071952]/90 via-[#1A5B78]/45 to-transparent',
+                        'teal' => 'from-[#071952]/90 via-[#2A7F9E]/45 to-transparent',
+                        default => 'from-[#071952]/90 via-[#071952]/45 to-transparent',
                     };
                 @endphp
 

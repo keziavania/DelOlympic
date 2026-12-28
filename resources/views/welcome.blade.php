@@ -607,7 +607,7 @@
                     @forelse ($competitions ?? [] as $competition)
                         @php
                             $accent = [
-                                'overlay' => 'from-[#071952]/92 via-[#071952]/45',
+                                'overlay' => 'from-[#071952]/90 via-[#071952]/45',
                                 'icon' => 'text-[#071952]',
                                 'subtitle' => 'text-[#8ACBD0]',
                                 'meta_icon' => 'text-[#071952]',
