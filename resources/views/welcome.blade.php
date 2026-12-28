@@ -249,9 +249,9 @@
             : route('register');
     @endphp
 
-    <!-- HERO SECTION WITH FULL-WIDTH GERBANG INSTITUT TEKNOLOGI DEL PHOTO -->
+    <!-- HERO SECTION WITH FULL-WIDTH PLAZA INSTITUT TEKNOLOGI DEL PHOTO -->
     <section class="relative min-h-screen flex flex-col justify-between overflow-hidden bg-[#071952] bg-cover bg-center bg-no-repeat"
-             style="background-image: url('{{ asset('images/gerbang-del.jpg') }}');">
+             style="background-image: url('{{ asset('images/plaza-del.png') }}');">
         <!-- Veil sinematik Deep Navy dari kiri agar teks putih & cyan menyala sementara gerbang IT Del di kanan tetap cerah -->
         <div class="pointer-events-none absolute inset-0 z-10 md:hidden"
              style="background: linear-gradient(180deg, rgba(7,25,82,0.55) 0%, rgba(7,25,82,0.82) 55%, rgba(7,25,82,0.72) 100%);"></div>

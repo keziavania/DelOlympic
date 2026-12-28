@@ -16,16 +16,8 @@
     @include('partials.theme-config')
 
     <style>
-        /* Foto kampus asli Del Olympic */
-        .bg-campus {
-            background-image: url('{{ asset('images/del-campus.jpg') }}');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-        }
-
         .login-card {
-            box-shadow: 0 20px 60px rgba(7, 25, 82, 0.08), 0 4px 18px rgba(7, 25, 82, 0.05);
+            box-shadow: 0 24px 60px rgba(3, 12, 42, 0.35), 0 6px 20px rgba(7, 25, 82, 0.18);
         }
 
         .account-dropdown {
@@ -34,7 +26,7 @@
     </style>
 </head>
 
-<body class="min-h-screen antialiased text-[#071952] selection:bg-[#071952] selection:text-[#EFE3CA] relative">
+<body class="min-h-screen antialiased text-[#071952] bg-[#071952] selection:bg-[#071952] selection:text-[#EFE3CA] relative">
 
     @php
         $rememberedAccounts = $rememberedAccounts ?? [];
@@ -42,85 +34,40 @@
         $rememberChecked = old('_token') ? (bool) old('remember') : true;
     @endphp
 
-    <div class="min-h-screen flex relative">
+    <div id="login-stem-bg"
+         class="flex min-h-screen flex-col items-center justify-center px-4 py-16 sm:px-6 lg:px-8 relative overflow-hidden"
+         style="background: radial-gradient(circle at 18% 20%, rgba(26, 140, 174, 0.28) 0%, transparent 48%), radial-gradient(circle at 82% 82%, rgba(86, 182, 198, 0.22) 0%, transparent 48%), #071952;">
 
-        {{-- ========== SISI KIRI: Foto Plaza IT Del + Branding (Split 50/50) ========== --}}
-        <div class="hidden lg:block lg:w-1/2 relative">
-            <div class="sticky top-0 h-screen w-full bg-campus overflow-hidden flex flex-col justify-between p-8 xl:p-12 text-white">
-                {{-- Gradasi navy halus khusus area atas (langit) agar teks tajam dan tugu di tengah tetap cerah --}}
-                <div class="absolute top-0 inset-x-0 h-[52%] pointer-events-none"
-                     style="background: linear-gradient(to bottom, rgba(7,25,82,0.82) 0%, rgba(7,25,82,0.48) 58%, rgba(7,25,82,0) 100%);"></div>
+        <!-- Canvas Konstelasi STEM Interaktif -->
+        <canvas id="login-stem-canvas" class="pointer-events-none absolute inset-0 w-full h-full z-0" aria-hidden="true"></canvas>
 
-                {{-- Gradasi navy tipis khusus sudut bawah untuk teks hak cipta --}}
-                <div class="absolute bottom-0 inset-x-0 h-[22%] pointer-events-none"
-                     style="background: linear-gradient(to top, rgba(7,25,82,0.72) 0%, rgba(7,25,82,0) 100%);"></div>
+        <!-- Tombol Kembali ke Beranda (Frosted Dark Glass) -->
+        <a href="{{ url('/') }}"
+           class="fixed top-5 left-5 z-50 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/12 hover:bg-white/20 backdrop-blur-xl text-white text-xs sm:text-sm font-semibold shadow-lg shadow-black/20 border border-white/25 hover:border-[#8ACBD0]/70 transition-all transform hover:-translate-y-0.5 group">
+            <svg class="w-4 h-4 text-[#8ACBD0] transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            <span>Kembali ke Beranda</span>
+        </a>
 
-                {{-- Baris Atas: Tombol Kembali ke Beranda --}}
-                <div class="relative z-10 flex items-center">
-                    <a href="{{ url('/') }}"
-                       class="inline-flex items-center gap-2 bg-[#071952]/55 hover:bg-[#071952]/80 border border-white/30 backdrop-blur-md text-white text-xs font-semibold px-3.5 py-2 rounded-full transition group">
-                        <svg class="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5 text-[#8ACBD0]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-                        </svg>
-                        <span>Kembali ke Beranda</span>
-                    </a>
-                </div>
+        {{-- ========== FORM LOGIN TERPUSAT ========== --}}
+        <div class="w-full max-w-[460px] relative z-10 animate-fade-in-up">
 
-                {{-- Area Atas-Kiri (Kalimat Utama di langit biru, di atas tugu Plaza) --}}
-                <div class="relative z-10 mt-10 xl:mt-14 max-w-md">
-                    <h1 class="font-display tracking-tight drop-shadow-sm">
-                        <span class="block text-white text-2xl xl:text-[2rem] font-extrabold leading-snug">Masuk dengan akun terdaftar Anda.</span>
-                        <span class="block text-[#8ACBD0] text-lg xl:text-[1.35rem] font-semibold leading-snug mt-2">Kami akan mengarahkan ke dashboard sesuai peran Anda.</span>
-                    </h1>
-                </div>
+            {{-- Card Login --}}
+            <div class="bg-white rounded-3xl px-7 py-8 sm:px-9 sm:py-9 login-card border border-white/80">
 
-                {{-- Area Bawah-Kiri: Hak Cipta --}}
-                <div class="relative z-10 mt-auto pt-8">
-                    <div class="text-xs text-[#EFE3CA]/80 drop-shadow-sm">
-                        © {{ date('Y') }} Del Olympic — Institut Teknologi Del
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        {{-- ========== SISI KANAN: Form Login ========== --}}
-        <div class="w-full lg:w-1/2 flex items-center justify-center min-h-screen bg-[#F1F6F9] px-4 py-10 sm:px-8">
-            <div class="w-full max-w-[460px] animate-fade-in-up">
-
-                {{-- Tombol Kembali khusus layar HP/tablet (di bawah lg) --}}
-                <div class="mb-4 flex items-center lg:hidden">
-                    <a href="{{ url('/') }}"
-                       class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#071952]/75 hover:text-[#071952] transition group">
-                        <svg class="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-                        </svg>
-                        <span>Kembali ke Beranda</span>
-                    </a>
-                </div>
-
-                {{-- Card Login --}}
-                <div class="bg-white rounded-3xl px-7 py-8 sm:px-9 sm:py-9 login-card border border-[#8ACBD0]/40">
-
-                    {{-- Baris Header Kartu: Logo Kiri & Link Daftar Kanan (Hanya 1x, Tidak Duplikat) --}}
-                    <div class="flex items-center justify-between gap-3 mb-7 pb-5 border-b border-slate-100">
-                        <a href="{{ url('/') }}" class="flex items-center gap-2.5 group min-w-0">
-                            <img src="{{ asset('images/logo.png') }}"
-                                 alt="Logo Del Olympic"
-                                 class="h-9 w-auto object-contain transition-transform group-hover:scale-105 shrink-0">
-                            <div class="min-w-0">
-                                <div class="text-sm font-bold font-display text-[#071952] leading-tight truncate">DEL OLYMPIC</div>
-                                <div class="text-[10px] font-medium tracking-wider text-slate-500 uppercase truncate">Institut Teknologi Del</div>
-                            </div>
-                        </a>
-
-                        <div class="text-right shrink-0">
-                            <span class="text-[11px] text-slate-500 block leading-tight">Belum punya akun?</span>
-                            <a href="{{ route('register') }}"
-                               class="text-xs font-bold text-[#071952] hover:text-[#2A7F9E] hover:underline transition">
-                                Daftar sekarang
-                            </a>
+                {{-- Baris Header Kartu: Logo --}}
+                <div class="flex items-center justify-between gap-3 mb-7 pb-5 border-b border-slate-100">
+                    <a href="{{ url('/') }}" class="flex items-center gap-2.5 group min-w-0">
+                        <img src="{{ asset('images/logo.png') }}"
+                             alt="Logo Del Olympic"
+                             class="h-9 w-auto object-contain transition-transform group-hover:scale-105 shrink-0">
+                        <div class="min-w-0">
+                            <div class="text-sm font-bold font-display text-[#071952] leading-tight truncate">DEL OLYMPIC</div>
+                            <div class="text-[10px] font-medium tracking-wider text-slate-500 uppercase truncate">Institut Teknologi Del</div>
                         </div>
-                    </div>
+                    </a>
+                </div>
 
                     {{-- Header form --}}
                     <div class="mb-6">
@@ -374,65 +321,21 @@
                             <span id="btn-text">Masuk</span>
                         </button>
                     </form>
+
+                    {{-- Link Daftar Sekarang (Rata Tengah di Bawah Tombol Masuk) --}}
+                    <div class="mt-6 pt-5 border-t border-slate-100 text-center text-xs sm:text-sm text-slate-500">
+                        Belum punya akun?
+                        <a href="{{ route('register') }}"
+                           class="font-bold text-[#071952] hover:text-[#2A7F9E] hover:underline transition ml-1">
+                            Daftar sekarang
+                        </a>
+                    </div>
                 </div>
 
-                {{-- Panel Ringkas Akun Uji Coba (Collapsible agar kartu login tetap bersih) --}}
-                <details class="mt-4 group bg-white/90 hover:bg-white rounded-2xl border border-[#8ACBD0]/50 px-4 py-3 text-xs text-slate-600 shadow-sm transition">
-                    <summary class="flex items-center justify-between cursor-pointer list-none font-semibold text-slate-700 select-none">
-                        <span class="flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            <span>Gunakan Akun Uji Coba Website</span>
-                        </span>
-                        <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                        </svg>
-                    </summary>
-                    <div class="mt-3 pt-3 border-t border-slate-100 space-y-3">
-                        {{-- Akun Uji Coba Peserta --}}
-                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                    Akun Uji Coba Peserta
-                                </span>
-                                <span class="font-mono text-[11px] text-slate-400">password123</span>
-                            </div>
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="font-mono text-[11px] text-slate-700 truncate">peserta@delolympic.id</span>
-                                <button type="button"
-                                        onclick="fillDemoCredentials('peserta@delolympic.id', 'password123')"
-                                        class="shrink-0 py-1.5 px-3 text-[11px] font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200/60 rounded-lg transition cursor-pointer">
-                                    Isi Otomatis Peserta
-                                </button>
-                            </div>
-                        </div>
-
-                        {{-- Akun Uji Coba Penyelenggara --}}
-                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-purple-700">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
-                                    Akun Uji Coba Penyelenggara
-                                </span>
-                                <span class="font-mono text-[11px] text-slate-400">password123</span>
-                            </div>
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="font-mono text-[11px] text-slate-700 truncate">panitia@delolympic.id</span>
-                                <button type="button"
-                                        onclick="fillDemoCredentials('panitia@delolympic.id', 'password123')"
-                                        class="shrink-0 py-1.5 px-3 text-[11px] font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200/60 rounded-lg transition cursor-pointer">
-                                    Isi Otomatis Penyelenggara
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </details>
-
-                <p class="mt-5 text-center text-xs text-slate-400 lg:hidden">
+                <p class="mt-6 text-center text-xs text-white/60">
                     © {{ date('Y') }} Del Olympic — Institut Teknologi Del
                 </p>
 
-            </div>
         </div>
     </div>
 
@@ -720,17 +623,6 @@
             }
         });
 
-        function fillDemoCredentials(email, password) {
-            disableQuickLoginVisual(false);
-            emailInput.value = email;
-            passwordInput.value = password;
-            closeDropdown();
-            emailInput.focus();
-            const btn = document.getElementById('btn-submit');
-            btn.classList.add('ring-4', 'ring-blue-300');
-            setTimeout(() => btn.classList.remove('ring-4', 'ring-blue-300'), 600);
-        }
-
         function togglePassword() {
             if (quickLoginInput.value === '1') {
                 disableQuickLoginVisual(true);
@@ -776,6 +668,111 @@
         @if ($errors->any())
             emailInput.focus();
         @endif
+
+        (function initLoginStemConstellation() {
+            const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const container = document.getElementById('login-stem-bg');
+            const canvas = document.getElementById('login-stem-canvas');
+            if (!container || !canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const symbols = ['∑', 'π', '</>', '{ }', '01', '∞', 'Δ', 'E=mc²', 'λ', '∫', 'f(x)', '√x', 'H₂O'];
+            let particles = [];
+            let width = 0;
+            let height = 0;
+            let mouse = { x: -999, y: -999 };
+
+            function setup() {
+                const rect = container.getBoundingClientRect();
+                if (rect.width === 0 || rect.height === 0) return;
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                width = rect.width;
+                height = rect.height;
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                const count = width < 640 ? 16 : 28;
+                particles = Array.from({ length: count }, function (_, i) {
+                    return {
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        vx: (Math.random() - 0.5) * 0.42,
+                        vy: (Math.random() - 0.5) * 0.42,
+                        sym: symbols[i % symbols.length],
+                        size: 12 + Math.floor(Math.random() * 6),
+                        alpha: 0.14 + Math.random() * 0.14
+                    };
+                });
+            }
+
+            function draw(move) {
+                if (container.classList.contains('hidden')) return;
+                ctx.clearRect(0, 0, width, height);
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    if (move) {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        if (p.x < 12 || p.x > width - 24) p.vx *= -1;
+                        if (p.y < 18 || p.y > height - 12) p.vy *= -1;
+                    }
+                    const dm = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+                    if (dm < 140) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(138, 203, 208, ${((1 - dm / 140) * 0.34).toFixed(3)})`;
+                        ctx.lineWidth = 1;
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(mouse.x, mouse.y);
+                        ctx.stroke();
+                    }
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const q = particles[j];
+                        const d = Math.hypot(p.x - q.x, p.y - q.y);
+                        if (d < 125) {
+                            ctx.beginPath();
+                            ctx.strokeStyle = `rgba(86, 182, 198, ${((1 - d / 125) * 0.14).toFixed(3)})`;
+                            ctx.lineWidth = 0.8;
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(q.x, q.y);
+                            ctx.stroke();
+                        }
+                    }
+                    ctx.font = `600 ${p.size}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+                    ctx.fillStyle = dm < 140
+                        ? 'rgba(138, 203, 208, 0.58)'
+                        : `rgba(138, 203, 208, ${p.alpha.toFixed(2)})`;
+                    ctx.fillText(p.sym, p.x, p.y);
+                }
+            }
+
+            function loop() {
+                draw(true);
+                requestAnimationFrame(loop);
+            }
+
+            container.addEventListener('mousemove', function (e) {
+                const r = container.getBoundingClientRect();
+                mouse.x = e.clientX - r.left;
+                mouse.y = e.clientY - r.top;
+            });
+            container.addEventListener('mouseleave', function () {
+                mouse.x = -999;
+                mouse.y = -999;
+            });
+            window.addEventListener('resize', function () {
+                setup();
+                if (prefersReducedMotion) draw(false);
+            });
+
+            setup();
+            if (prefersReducedMotion) {
+                draw(false);
+            } else {
+                loop();
+            }
+        })();
     </script>
 </body>
 </html>

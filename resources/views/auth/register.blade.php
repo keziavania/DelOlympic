@@ -152,7 +152,7 @@
 
                     <div class="relative z-20 flex flex-col items-center">
                         <span class="px-3 py-1 rounded-full text-xs font-semibold bg-[#E8F4FC] text-[#0B4F7A] border border-[#96CBE0]/70 mb-5">
-                            Pelajar &amp; Mahasiswa
+                            Siswa
                         </span>
                         <div class="w-18 h-18 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#E8F4FC] to-[#D4EEF4] text-[#071952] flex items-center justify-center mb-5 shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
                             <svg class="w-9 h-9 sm:w-10 sm:h-10 text-[#1A8CAE]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -185,7 +185,7 @@
 
                     <div class="relative z-20 flex flex-col items-center">
                         <span class="px-3 py-1 rounded-full text-xs font-semibold bg-[#EEF2FA] text-[#071952] border border-[#071952]/15 mb-5">
-                            Panitia &amp; Institusi
+                            Institusi
                         </span>
                         <div class="w-18 h-18 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#071952] to-[#1A8CAE] text-white flex items-center justify-center mb-5 shadow-md shadow-[#071952]/25 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
                             <svg class="w-9 h-9 sm:w-10 sm:h-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
