@@ -16,56 +16,39 @@
     @include('partials.theme-config')
 
     <style>
-        .bg-campus {
-            background-image: url('{{ asset('images/del-campus.jpg') }}');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-        }
-
         .register-card {
-            box-shadow: 0 20px 50px rgba(7, 25, 82, 0.08), 0 4px 16px rgba(7, 25, 82, 0.04);
+            box-shadow: 0 24px 60px rgba(3, 12, 42, 0.35), 0 6px 20px rgba(7, 25, 82, 0.18);
         }
     </style>
 </head>
 
-<body class="min-h-screen antialiased text-[#071952] bg-[#FAF6EE] selection:bg-[#071952] selection:text-[#EFE3CA]">
+<body class="min-h-screen antialiased text-[#071952] bg-[#071952] selection:bg-[#071952] selection:text-[#EFE3CA] relative">
 
     @php
         $role = $draft['role'] ?? 'peserta';
         $isGoogle = ($draft['source'] ?? 'email') === 'google';
     @endphp
 
-    <div class="min-h-screen flex relative">
+    <div id="biodata-stem-bg"
+         class="flex min-h-screen flex-col items-center justify-center px-4 py-16 sm:px-6 lg:px-8 relative overflow-hidden"
+         style="background: radial-gradient(circle at 18% 20%, rgba(26, 140, 174, 0.28) 0%, transparent 48%), radial-gradient(circle at 82% 82%, rgba(86, 182, 198, 0.22) 0%, transparent 48%), #071952;">
 
-        {{-- SISI KIRI: Foto Kampus + Branding --}}
-        <div class="hidden lg:block lg:w-[42%] relative">
-            <div class="sticky top-0 h-screen w-full bg-campus overflow-hidden flex flex-col justify-between p-10 xl:p-14 text-white">
-                <div class="absolute inset-0 bg-gradient-to-br from-[#071952]/90 via-[#071952]/75 to-[#0D2B7A]/85 pointer-events-none"></div>
+        <!-- Canvas Konstelasi STEM Interaktif -->
+        <canvas id="biodata-stem-canvas" class="pointer-events-none absolute inset-0 w-full h-full z-0" aria-hidden="true"></canvas>
 
-                <div></div>
+        <!-- Tombol Ganti Pilihan Peran (Frosted Dark Glass) -->
+        <a href="{{ route('register') }}"
+           class="fixed top-5 left-5 z-50 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/12 hover:bg-white/20 backdrop-blur-xl text-white text-xs sm:text-sm font-semibold shadow-lg shadow-black/20 border border-white/25 hover:border-[#8ACBD0]/70 transition-all transform hover:-translate-y-0.5 group">
+            <svg class="w-4 h-4 text-[#8ACBD0] transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+            <span>Ganti Pilihan Peran</span>
+        </a>
 
-                <div class="relative z-10 space-y-4 my-auto">
-                    <h1 class="text-3xl xl:text-4xl font-bold font-display leading-tight">
-                        Mulai Langkah<br>
-                        Juaramu di <span class="text-[#8ACBD0]">Del Olympic</span>
-                    </h1>
-                    <p class="text-[#EFE3CA]/90 text-base leading-relaxed max-w-sm">
-                        Bergabunglah dengan ribuan talenta muda di kompetisi olimpiade akademik Institut Teknologi Del.
-                    </p>
-                </div>
+        {{-- KARTU LANGKAH 2 TERPUSAT (Lengkapi Biodata) --}}
+        <div class="w-full max-w-[500px] relative z-10 animate-fade-in-up">
 
-                <div class="relative z-10 text-[#EFE3CA]/70 text-xs">
-                    © {{ date('Y') }} Del Olympic — Institut Teknologi Del
-                </div>
-            </div>
-        </div>
-
-        {{-- SISI KANAN: Kartu Langkah 2 (Lengkapi Biodata) --}}
-        <div class="w-full lg:w-[58%] flex flex-col items-center justify-center min-h-screen bg-[#FAF6EE] px-4 py-10 sm:px-8">
-            <div class="w-full max-w-[500px] animate-fade-in-up">
-
-                <div class="bg-white rounded-3xl px-7 py-8 sm:px-10 sm:py-10 register-card border border-[#8ACBD0]/45">
+            <div class="bg-white rounded-3xl px-7 py-8 sm:px-10 sm:py-10 register-card border border-white/80">
 
                     {{-- Indikator 2 Langkah --}}
                     <div class="flex items-center gap-3 mb-7">
@@ -393,10 +376,9 @@
                     </form>
                 </div>
 
-                <p class="mt-6 text-center text-xs text-slate-400 lg:hidden">
+                <p class="mt-6 text-center text-xs text-white/60">
                     © {{ date('Y') }} Del Olympic — Institut Teknologi Del
                 </p>
-            </div>
         </div>
     </div>
 
@@ -410,6 +392,111 @@
             spinner.classList.remove('hidden');
             text.textContent = 'Menyimpan...';
         });
+
+        (function initBiodataStemConstellation() {
+            const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const container = document.getElementById('biodata-stem-bg');
+            const canvas = document.getElementById('biodata-stem-canvas');
+            if (!container || !canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const symbols = ['∑', 'π', '</>', '{ }', '01', '∞', 'Δ', 'E=mc²', 'λ', '∫', 'f(x)', '√x', 'H₂O'];
+            let particles = [];
+            let width = 0;
+            let height = 0;
+            let mouse = { x: -999, y: -999 };
+
+            function setup() {
+                const rect = container.getBoundingClientRect();
+                if (rect.width === 0 || rect.height === 0) return;
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                width = rect.width;
+                height = rect.height;
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                const count = width < 640 ? 16 : 28;
+                particles = Array.from({ length: count }, function (_, i) {
+                    return {
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        vx: (Math.random() - 0.5) * 0.42,
+                        vy: (Math.random() - 0.5) * 0.42,
+                        sym: symbols[i % symbols.length],
+                        size: 12 + Math.floor(Math.random() * 6),
+                        alpha: 0.14 + Math.random() * 0.14
+                    };
+                });
+            }
+
+            function draw(move) {
+                if (container.classList.contains('hidden')) return;
+                ctx.clearRect(0, 0, width, height);
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    if (move) {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        if (p.x < 12 || p.x > width - 24) p.vx *= -1;
+                        if (p.y < 18 || p.y > height - 12) p.vy *= -1;
+                    }
+                    const dm = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+                    if (dm < 140) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(138, 203, 208, ${((1 - dm / 140) * 0.34).toFixed(3)})`;
+                        ctx.lineWidth = 1;
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(mouse.x, mouse.y);
+                        ctx.stroke();
+                    }
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const q = particles[j];
+                        const d = Math.hypot(p.x - q.x, p.y - q.y);
+                        if (d < 125) {
+                            ctx.beginPath();
+                            ctx.strokeStyle = `rgba(86, 182, 198, ${((1 - d / 125) * 0.14).toFixed(3)})`;
+                            ctx.lineWidth = 0.8;
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(q.x, q.y);
+                            ctx.stroke();
+                        }
+                    }
+                    ctx.font = `600 ${p.size}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+                    ctx.fillStyle = dm < 140
+                        ? 'rgba(138, 203, 208, 0.58)'
+                        : `rgba(138, 203, 208, ${p.alpha.toFixed(2)})`;
+                    ctx.fillText(p.sym, p.x, p.y);
+                }
+            }
+
+            function loop() {
+                draw(true);
+                requestAnimationFrame(loop);
+            }
+
+            container.addEventListener('mousemove', function (e) {
+                const r = container.getBoundingClientRect();
+                mouse.x = e.clientX - r.left;
+                mouse.y = e.clientY - r.top;
+            });
+            container.addEventListener('mouseleave', function () {
+                mouse.x = -999;
+                mouse.y = -999;
+            });
+            window.addEventListener('resize', function () {
+                setup();
+                if (prefersReducedMotion) draw(false);
+            });
+
+            setup();
+            if (prefersReducedMotion) {
+                draw(false);
+            } else {
+                loop();
+            }
+        })();
     </script>
 </body>
 </html>
